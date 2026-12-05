@@ -7,7 +7,7 @@
     "test": "jest --runInBand",
     "start": "node src/app.js",
     "dev": "nodemon src/app.js",
-    "migrate": "node-pg-migrate"
+    "migrate": "node --env-file-if-exists=.env node_modules/.bin/node-pg-migrate"
   },
   "keywords": [],
   "author": "",
