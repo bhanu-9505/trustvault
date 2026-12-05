@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrustVault</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+  form { display: grid; gap: .75rem; max-width: 360px; }
+  input, button { padding: .5rem; font-size: 1rem; }
+  .error { color: #b00020; }
+  .notice { color: #146c2e; }
+  nav { display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem; }
+  nav form { display: inline; }
+</style>
+</head>
+<body>
+<nav>
+  <strong>TrustVault</strong>
+  <% if (user) { %>
+    <span><%= user.email %> (<%= user.role %>)</span>
+    <form method="post" action="/logout"><button type="submit">Log out</button></form>
+  <% } else { %>
+    <a href="/login">Log in</a>
+    <a href="/signup">Sign up</a>
+  <% } %>
+</nav>
