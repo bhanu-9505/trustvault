@@ -12,3 +12,8 @@ A running log of where the AI was wrong or generic, and what I did about it.
 - **What the AI gave me:** a `db.js` with `ssl: { rejectUnauthorized: false }`.
 - **Problem:** that setting turns off certificate verification, so the app would talk to any server that claims to be the database. The `pg` library also printed a warning about `sslmode=require`.
 - **What I did:** removed the option and set `sslmode=verify-full` in `DATABASE_URL`, so the server certificate is checked. Re-ran the connection test to confirm it still connects.
+
+## 2026-12-06: Testing the document access rules
+- **What I tested:** uploaded a JPEG as user A, then opened its view and download URLs as user B in an incognito window, and also tried a made-up id.
+- **Result:** all three returned "Not found" and each wrote one `denied` audit row. A `.html` file renamed to `.pdf` was rejected because the server checks the file's real bytes, not its name.
+- **What I learned:** a 404 (not 403) for other people's documents means a user cannot even tell whether a document id exists.
