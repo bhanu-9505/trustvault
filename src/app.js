@@ -38,8 +38,7 @@ app.use(
 app.use(loadUser);
 
 app.use(require('./routes/auth'));
-
-app.get('/', requireAuth, (req, res) => res.render('home'));
+app.use(require('./routes/documents'));
 
 app.use((req, res) => res.status(404).render('error', { message: 'Not found.' }));
 

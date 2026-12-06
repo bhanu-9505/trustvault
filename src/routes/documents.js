@@ -1,0 +1,182 @@
+const express = require('express');
+const multer = require('multer');
+const FileType = require('file-type');
+const db = require('../db');
+const audit = require('../audit');
+const { authorizeDocument, AccessError } = require('../authorize');
+const { requireAuth } = require('../middleware/requireAuth');
+
+const router = express.Router();
+
+const MAX_BYTES = 5 * 1024 * 1024; // 5 MB: files live in the database
+const ALLOWED_TYPES = new Set([
+  'application/pdf',
+  'image/png',
+  'image/jpeg',
+  'image/gif',
+  'text/plain',
+]);
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_BYTES, files: 1 },
+}).single('file');
+
+router.use(requireAuth);
+
+function showError(res, err) {
+  if (err instanceof AccessError) {
+    const message = err.status === 403 ? 'You do not have permission to do that.' : 'Not found.';
+    return res.status(err.status).render('error', { message });
+  }
+  throw err;
+}
+
+// Records a refused attempt. A failure to write the audit row must not hide the refusal.
+async function recordDenied(user, documentId, detail) {
+  try {
+    await db.withTransaction((client) =>
+      audit.append(client, { actorId: user.id, action: 'denied', documentId, detail })
+    );
+  } catch (e) {
+    console.error('could not write denied audit entry', e);
+  }
+}
+
+// Only the file's bytes decide its type; the extension and the browser's Content-Type are not trusted.
+async function detectType(buffer, originalName) {
+  const sniffed = await FileType.fromBuffer(buffer);
+  if (sniffed) return sniffed.mime;
+  // No magic bytes: accept plain text only if it is valid UTF-8 without NUL bytes.
+  if (buffer.includes(0)) return null;
+  try {
+    new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+    return /\.txt$/i.test(originalName) ? 'text/plain' : null;
+  } catch {
+    return null;
+  }
+}
+
+// Keeps only the final path segment and safe characters (blocks "../" tricks and header injection).
+function cleanFilename(name) {
+  const base = String(name || 'file').split(/[\\/]/).pop();
+  const cleaned = base.replace(/[^\w.\- ]+/g, '_').slice(0, 120).trim();
+  return cleaned || 'file';
+}
+
+router.get('/', async (req, res, next) => {
+  try {
+    const owned = await db.query(
+      `SELECT id, filename, size_bytes, created_at FROM documents
+       WHERE owner_id = $1 ORDER BY created_at DESC`,
+      [req.user.id]
+    );
+    const shared = await db.query(
+      `SELECT d.id, d.filename, d.size_bytes, s.permission, u.email AS owner_email
+       FROM shares s
+       JOIN documents d ON d.id = s.document_id
+       JOIN users u ON u.id = d.owner_id
+       WHERE s.grantee_id = $1 AND s.revoked_at IS NULL
+       ORDER BY s.created_at DESC`,
+      [req.user.id]
+    );
+    res.render('documents', { owned: owned.rows, shared: shared.rows, error: null });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/documents', (req, res, next) => {
+  upload(req, res, async (uploadErr) => {
+    const render = (status, error) => {
+      // Re-show the list with the error. Failures here are rare and fall through to the error handler.
+      return Promise.all([
+        db.query(
+          'SELECT id, filename, size_bytes, created_at FROM documents WHERE owner_id = $1 ORDER BY created_at DESC',
+          [req.user.id]
+        ),
+        db.query(
+          `SELECT d.id, d.filename, d.size_bytes, s.permission, u.email AS owner_email
+           FROM shares s JOIN documents d ON d.id = s.document_id JOIN users u ON u.id = d.owner_id
+           WHERE s.grantee_id = $1 AND s.revoked_at IS NULL ORDER BY s.created_at DESC`,
+          [req.user.id]
+        ),
+      ]).then(([owned, shared]) =>
+        res.status(status).render('documents', { owned: owned.rows, shared: shared.rows, error })
+      );
+    };
+
+    try {
+      if (uploadErr) {
+        const tooBig = uploadErr.code === 'LIMIT_FILE_SIZE';
+        return await render(400, tooBig ? 'File is too large (5 MB maximum).' : 'Upload failed.');
+      }
+      if (!req.file || req.file.size === 0) return await render(400, 'Choose a non-empty file.');
+
+      const mime = await detectType(req.file.buffer, req.file.originalname);
+      if (!mime || !ALLOWED_TYPES.has(mime)) {
+        return await render(400, 'File type not allowed (PDF, PNG, JPEG, GIF or plain text only).');
+      }
+
+      const filename = cleanFilename(req.file.originalname);
+
+      // The document and its audit row commit together. The owner always comes from the session.
+      await db.withTransaction(async (client) => {
+        const { rows } = await client.query(
+          `INSERT INTO documents (owner_id, filename, mime_type, size_bytes, content)
+           VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+          [req.user.id, filename, mime, req.file.size, req.file.buffer]
+        );
+        await audit.append(client, {
+          actorId: req.user.id,
+          action: 'upload',
+          documentId: rows[0].id,
+          detail: filename,
+        });
+      });
+
+      res.redirect('/');
+    } catch (err) {
+      next(err);
+    }
+  });
+});
+
+// Shared by view and download: authorise first, then read the bytes, then audit, in one transaction.
+async function serve(req, res, next, action) {
+  try {
+    let file;
+    try {
+      file = await db.withTransaction(async (client) => {
+        const { doc } = await authorizeDocument(client, req.user, req.params.id, action);
+        const { rows } = await client.query('SELECT content FROM documents WHERE id = $1', [doc.id]);
+        await audit.append(client, { actorId: req.user.id, action, documentId: doc.id });
+        return { doc, content: rows[0].content };
+      });
+    } catch (err) {
+      if (err instanceof AccessError) {
+        await recordDenied(req.user, /^[0-9a-f-]{36}$/i.test(req.params.id) ? req.params.id : null,
+          `${action}: ${err.reason}`);
+      }
+      return showError(res, err);
+    }
+
+    const { doc, content } = file;
+    res.set({
+      'Content-Type': doc.mime_type,
+      'Content-Length': String(content.length),
+      'X-Content-Type-Options': 'nosniff',
+      'Cache-Control': 'private, no-store', // a revoked user must not be served from a cache
+      'Content-Security-Policy': "default-src 'none'; sandbox",
+      'Content-Disposition': `${action === 'download' ? 'attachment' : 'inline'}; filename="${doc.filename}"`,
+    });
+    res.send(content);
+  } catch (err) {
+    next(err);
+  }
+}
+
+router.get('/documents/:id/view', (req, res, next) => serve(req, res, next, 'view'));
+router.get('/documents/:id/download', (req, res, next) => serve(req, res, next, 'download'));
+
+module.exports = router;

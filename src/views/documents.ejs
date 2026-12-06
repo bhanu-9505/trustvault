@@ -1,0 +1,40 @@
+<%- include('partials/header') %>
+<h1>My documents</h1>
+<% if (error) { %><p class="error"><%= error %></p><% } %>
+
+<form method="post" action="/documents" enctype="multipart/form-data">
+  <label>Upload a file (PDF, PNG, JPEG, GIF or text, max 5 MB) <input type="file" name="file" required></label>
+  <button type="submit">Upload</button>
+</form>
+
+<% if (owned.length === 0) { %>
+  <p>You have not uploaded anything yet.</p>
+<% } else { %>
+  <ul>
+    <% owned.forEach(function (d) { %>
+      <li>
+        <%= d.filename %> (<%= d.size_bytes %> bytes)
+        <a href="/documents/<%= d.id %>/view">View</a>
+        <a href="/documents/<%= d.id %>/download">Download</a>
+      </li>
+    <% }) %>
+  </ul>
+<% } %>
+
+<h2>Shared with me</h2>
+<% if (shared.length === 0) { %>
+  <p>Nothing has been shared with you.</p>
+<% } else { %>
+  <ul>
+    <% shared.forEach(function (d) { %>
+      <li>
+        <%= d.filename %> from <%= d.owner_email %> (<%= d.permission %>)
+        <a href="/documents/<%= d.id %>/view">View</a>
+        <% if (d.permission === 'download') { %>
+          <a href="/documents/<%= d.id %>/download">Download</a>
+        <% } %>
+      </li>
+    <% }) %>
+  </ul>
+<% } %>
+<%- include('partials/footer') %>
