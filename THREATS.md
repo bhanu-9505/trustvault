@@ -52,3 +52,7 @@ Status shows whether the test exists yet. "Manual" means I tried it by hand; aut
 - **No CSRF token.** Protection currently relies on `SameSite=Lax`. Planned.
 - **View-only cannot stop screenshots.** The server only refuses to send the file as a download; anything shown on screen can be copied.
 - **The application's database role owns the tables,** so it could drop the audit trigger. The hash chain would still expose such a change, but the trigger alone is not a complete defence.
+
+### Threat: Unauthorized Sharing or Access Leakage
+- **Mitigation:** Only the document owner (or admin) with `manage` authorization can share or revoke a document. Attempting to share as a non-owner results in a generic `404 Not Found` to prevent leaking document existence.
+- **Mitigation:** Revocation instantly sets `revoked_at = NOW()`, and `authorizeDocument()` checks `revoked_at IS NULL` on every single request dynamically without caching.

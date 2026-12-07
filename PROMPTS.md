@@ -17,3 +17,8 @@ A running log of where the AI was wrong or generic, and what I did about it.
 - **What I tested:** uploaded a JPEG as user A, then opened its view and download URLs as user B in an incognito window, and also tried a made-up id.
 - **Result:** all three returned "Not found" and each wrote one `denied` audit row. A `.html` file renamed to `.pdf` was rejected because the server checks the file's real bytes, not its name.
 - **What I learned:** a 404 (not 403) for other people's documents means a user cannot even tell whether a document id exists.
+
+## Day 4 - December 7, 2026
+- Implemented secure document sharing (`POST /documents/:id/share`) with role/permission validation (`view` or `download`).
+- Implemented instant access revocation (`POST /documents/:id/revoke`) setting `revoked_at = NOW()`.
+- Integrated sharing forms and "Shared with me" section into `src/views/documents.ejs`.
