@@ -16,6 +16,17 @@
         <%= d.filename %> (<%= d.size_bytes %> bytes)
         <a href="/documents/<%= d.id %>/view">View</a>
         <a href="/documents/<%= d.id %>/download">Download</a>
+
+        <!-- Share Form for each owned document -->
+        <form action="/documents/<%= d.id %>/share" method="POST" style="margin-top: 8px; display: block;">
+          <input type="email" name="email" placeholder="Recipient email" required style="padding: 3px; font-size: 12px;">
+          <select name="permission" style="padding: 3px; font-size: 12px;">
+            <option value="view">View</option>
+            <option value="download">Download</option>
+          </select>
+          <button type="submit" style="padding: 3px 6px; font-size: 12px;">Share</button>
+        </form>
+
       </li>
     <% }) %>
   </ul>

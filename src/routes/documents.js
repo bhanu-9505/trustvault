@@ -180,3 +180,91 @@ router.get('/documents/:id/view', (req, res, next) => serve(req, res, next, 'vie
 router.get('/documents/:id/download', (req, res, next) => serve(req, res, next, 'download'));
 
 module.exports = router;
+
+// Share a document with another user by email
+router.post('/documents/:id/share', async (req, res, next) => {
+  try {
+    const { email, permission } = req.body;
+    if (!['view', 'download'].includes(permission)) {
+      return res.status(400).render('error', { message: 'Invalid permission level.' });
+    }
+
+    await db.withTransaction(async (client) => {
+      // Authorize that the current user has 'manage' rights on this document
+      const { doc } = await authorizeDocument(client, req.user, req.params.id, 'manage');
+
+      // Find the grantee user by email
+      const userRes = await client.query('SELECT id FROM users WHERE email = $1', [email]);
+      const grantee = userRes.rows[0];
+      if (!grantee) {
+        throw new Error('User with this email does not exist.');
+      }
+      if (grantee.id === doc.owner_id) {
+        throw new Error('Cannot share a document with its owner.');
+      }
+
+      // Insert or update the share in the shares table
+      await client.query(
+        `INSERT INTO shares (document_id, grantee_id, granted_by, permission)
+         VALUES ($1, $2, $3, $4)
+         ON CONFLICT (document_id, grantee_id) 
+         DO UPDATE SET permission = EXCLUDED.permission, revoked_at = NULL, created_at = NOW()`,
+        [doc.id, grantee.id, req.user.id, permission]
+      );
+
+      // Audit log entry
+      await audit.append(client, {
+        actorId: req.user.id,
+        action: 'share',
+        documentId: doc.id,
+        detail: `Shared with ${email} (${permission})`,
+      });
+    });
+
+    res.redirect('/');
+  } catch (err) {
+    if (err instanceof AccessError) {
+      return showError(res, err);
+    }
+    next(err);
+  }
+});
+
+// Revoke access to a document for a specific grantee
+router.post('/documents/:id/revoke', async (req, res, next) => {
+  try {
+    const { granteeId } = req.body;
+
+    await db.withTransaction(async (client) => {
+      // Authorize that the current user has 'manage' rights
+      const { doc } = await authorizeDocument(client, req.user, req.params.id, 'manage');
+
+      // Set revoked_at to current timestamp
+      const result = await client.query(
+        `UPDATE shares SET revoked_at = NOW()
+         WHERE document_id = $1 AND grantee_id = $2 AND revoked_at IS NULL
+         RETURNING id`,
+        [doc.id, granteeId]
+      );
+
+      if (result.rowCount === 0) {
+        throw new Error('Active share not found for this user.');
+      }
+
+      // Audit log entry
+      await audit.append(client, {
+        actorId: req.user.id,
+        action: 'revoke',
+        documentId: doc.id,
+        detail: `Revoked access for grantee: ${granteeId}`,
+      });
+    });
+
+    res.redirect('/');
+  } catch (err) {
+    if (err instanceof AccessError) {
+      return showError(res, err);
+    }
+    next(err);
+  }
+});
