@@ -22,3 +22,9 @@ A running log of where the AI was wrong or generic, and what I did about it.
 - Implemented secure document sharing (`POST /documents/:id/share`) with role/permission validation (`view` or `download`).
 - Implemented instant access revocation (`POST /documents/:id/revoke`) setting `revoked_at = NOW()`.
 - Integrated sharing forms and "Shared with me" section into `src/views/documents.ejs`.
+
+## 2026-12-08: Share upsert partial index, revoke verification, and audit chain check
+- **What I asked:** How to resolve the Postgres `ON CONFLICT` error on active shares, verify immediate access revocation, and confirm audit log hash-chain integrity.
+- **What the AI first suggested:** A plain `ON CONFLICT (document_id, grantee_id)` clause and JSON-bodied revoke `curl` calls using a placeholder session cookie.
+- **Problem:** `shares` uses partial unique index `shares_active_key` (`WHERE revoked_at IS NULL`), so an unqualified `ON CONFLICT` causes Postgres error `42P10`; also, sending `Content-Type: application/json` to `/revoke` threw `TypeError: Cannot destructure property 'granteeId' of 'req.body' as it is undefined` when only form-urlencoded parsing was active, and a stale/placeholder cookie redirected to `/login`.
+- **What I did:** Updated `src/routes/documents.js` to use `ON CONFLICT (document_id, grantee_id) WHERE revoked_at IS NULL` (`d6b25e7`), tested sharing and `view`/`download` in an Incognito window (`test.reviewer@example.com`), authenticated via `POST /login` to send form-encoded `POST /documents/:id/revoke`, verified revoked access returns `Not found.` (`'denied'` in `audit_log`), and ran `node scripts/audit-verify.js` (`ok: true`, `75` entries).

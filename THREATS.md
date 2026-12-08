@@ -56,3 +56,5 @@ Status shows whether the test exists yet. "Manual" means I tried it by hand; aut
 ### Threat: Unauthorized Sharing or Access Leakage
 - **Mitigation:** Only the document owner (or admin) with `manage` authorization can share or revoke a document. Attempting to share as a non-owner results in a generic `404 Not Found` to prevent leaking document existence.
 - **Mitigation:** Revocation instantly sets `revoked_at = NOW()`, and `authorizeDocument()` checks `revoked_at IS NULL` on every single request dynamically without caching.
+
+| 19 | Revoked share or unparsed JSON body on `/revoke` leaking access or crashing request | `POST /documents/:id/revoke` sets `revoked_at = NOW()` (`ON CONFLICT ... WHERE revoked_at IS NULL`), re-checks `revoked_at IS NULL` per request, and logs `'denied'` attempts | Manual / curl | Verified |
