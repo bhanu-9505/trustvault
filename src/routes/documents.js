@@ -207,7 +207,7 @@ router.post('/documents/:id/share', async (req, res, next) => {
       await client.query(
         `INSERT INTO shares (document_id, grantee_id, granted_by, permission)
          VALUES ($1, $2, $3, $4)
-         ON CONFLICT (document_id, grantee_id) 
+         ON CONFLICT (document_id, grantee_id) WHERE revoked_at IS NULL 
          DO UPDATE SET permission = EXCLUDED.permission, revoked_at = NULL, created_at = NOW()`,
         [doc.id, grantee.id, req.user.id, permission]
       );
