@@ -64,23 +64,44 @@ function cleanFilename(name) {
   return cleaned || 'file';
 }
 
-router.get('/', async (req, res, next) => {
-  try {
-    const owned = await db.query(
+async function loadDocumentPageData(userId) {
+  const [ownedRes, sharedRes, sharesRes] = await Promise.all([
+    db.query(
       `SELECT id, filename, size_bytes, created_at FROM documents
        WHERE owner_id = $1 ORDER BY created_at DESC`,
-      [req.user.id]
-    );
-    const shared = await db.query(
+      [userId]
+    ),
+    db.query(
       `SELECT d.id, d.filename, d.size_bytes, s.permission, u.email AS owner_email
        FROM shares s
        JOIN documents d ON d.id = s.document_id
        JOIN users u ON u.id = d.owner_id
        WHERE s.grantee_id = $1 AND s.revoked_at IS NULL
        ORDER BY s.created_at DESC`,
-      [req.user.id]
-    );
-    res.render('documents', { owned: owned.rows, shared: shared.rows, error: null });
+      [userId]
+    ),
+    db.query(
+      `SELECT s.document_id, s.grantee_id, s.permission, u.email AS grantee_email
+       FROM shares s
+       JOIN documents d ON d.id = s.document_id
+       JOIN users u ON u.id = s.grantee_id
+       WHERE d.owner_id = $1 AND s.revoked_at IS NULL
+       ORDER BY s.created_at DESC`,
+      [userId]
+    ),
+  ]);
+  const sharesByDoc = {};
+  for (const row of sharesRes.rows) {
+    if (!sharesByDoc[row.document_id]) sharesByDoc[row.document_id] = [];
+    sharesByDoc[row.document_id].push(row);
+  }
+  return { owned: ownedRes.rows, shared: sharedRes.rows, sharesByDoc };
+}
+
+router.get('/', async (req, res, next) => {
+  try {
+    const pageData = await loadDocumentPageData(req.user.id);
+    res.render('documents', { ...pageData, error: null });
   } catch (err) {
     next(err);
   }
@@ -88,23 +109,10 @@ router.get('/', async (req, res, next) => {
 
 router.post('/documents', (req, res, next) => {
   upload(req, res, async (uploadErr) => {
-    const render = (status, error) => {
-      // Re-show the list with the error. Failures here are rare and fall through to the error handler.
-      return Promise.all([
-        db.query(
-          'SELECT id, filename, size_bytes, created_at FROM documents WHERE owner_id = $1 ORDER BY created_at DESC',
-          [req.user.id]
-        ),
-        db.query(
-          `SELECT d.id, d.filename, d.size_bytes, s.permission, u.email AS owner_email
-           FROM shares s JOIN documents d ON d.id = s.document_id JOIN users u ON u.id = d.owner_id
-           WHERE s.grantee_id = $1 AND s.revoked_at IS NULL ORDER BY s.created_at DESC`,
-          [req.user.id]
-        ),
-      ]).then(([owned, shared]) =>
-        res.status(status).render('documents', { owned: owned.rows, shared: shared.rows, error })
+    const render = (status, error) =>
+      loadDocumentPageData(req.user.id).then((pageData) =>
+        res.status(status).render('documents', { ...pageData, error })
       );
-    };
 
     try {
       if (uploadErr) {

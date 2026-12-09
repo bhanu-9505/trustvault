@@ -1,51 +1,136 @@
 <%- include('partials/header') %>
-<h1>My documents</h1>
-<% if (error) { %><p class="error"><%= error %></p><% } %>
 
-<form method="post" action="/documents" enctype="multipart/form-data">
-  <label>Upload a file (PDF, PNG, JPEG, GIF or text, max 5 MB) <input type="file" name="file" required></label>
-  <button type="submit">Upload</button>
-</form>
+<style>
+  .tv-wrap { max-width: 920px; margin: 0 auto; padding: 12px 0 36px; }
+  .tv-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+  .tv-head h1 { margin: 0; font-size: 1.75rem; letter-spacing: -0.02em; }
+  .tv-sub { color: #555; font-size: 0.92rem; margin: 4px 0 0; }
+  .tv-card { background: #fff; border: 1px solid #e2e6ec; border-radius: 10px; padding: 18px 20px; margin-bottom: 20px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+  .tv-upload-form { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .tv-btn { background: #111827; color: #fff; border: none; border-radius: 7px; padding: 8px 14px; font-size: 0.9rem; cursor: pointer; font-weight: 500; }
+  .tv-btn:hover { background: #1f2937; }
+  .tv-btn-danger { background: #b91c1c; color: #fff; border: none; border-radius: 6px; padding: 5px 10px; font-size: 0.8rem; cursor: pointer; }
+  .tv-btn-danger:hover { background: #991b1b; }
+  .tv-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  .tv-item { border: 1px solid #edf0f4; border-radius: 8px; padding: 14px 16px; background: #fafbfd; }
+  .tv-item-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .tv-file-title { font-weight: 600; color: #111827; }
+  .tv-meta { color: #6b7280; font-size: 0.85rem; margin-left: 6px; }
+  .tv-actions { display: flex; gap: 10px; align-items: center; }
+  .tv-link { text-decoration: none; font-size: 0.88rem; font-weight: 500; color: #1d4ed8; padding: 4px 8px; border-radius: 6px; background: #eff6ff; }
+  .tv-link:hover { background: #dbeafe; }
+  .tv-badge { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; }
+  .tv-badge-view { background: #e0f2fe; color: #0369a1; }
+  .tv-badge-download { background: #dcfce7; color: #15803d; }
+  .tv-share-box { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #e5e7eb; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .tv-share-box input, .tv-share-box select { padding: 6px 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.85rem; }
+  .tv-shares-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .tv-share-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.84rem; background: #fff; border: 1px solid #e5e7eb; border-radius: 6px; padding: 6px 10px; }
+  .tv-error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; }
+  .tv-empty { color: #6b7280; font-size: 0.92rem; margin: 6px 0 0; }
+</style>
 
-<% if (owned.length === 0) { %>
-  <p>You have not uploaded anything yet.</p>
-<% } else { %>
-  <ul>
-    <% owned.forEach(function (d) { %>
-      <li>
-        <%= d.filename %> (<%= d.size_bytes %> bytes)
-        <a href="/documents/<%= d.id %>/view">View</a>
-        <a href="/documents/<%= d.id %>/download">Download</a>
+<div class="tv-wrap">
+  <div class="tv-head">
+    <div>
+      <h1>My documents</h1>
+      <p class="tv-sub">Upload files (PDF, PNG, JPEG, GIF, TXT up to 5 MB), share permissions, and revoke access instantly.</p>
+    </div>
+  </div>
 
-        <!-- Share Form for each owned document -->
-        <form action="/documents/<%= d.id %>/share" method="POST" style="margin-top: 8px; display: block;">
-          <input type="email" name="email" placeholder="Recipient email" required style="padding: 3px; font-size: 12px;">
-          <select name="permission" style="padding: 3px; font-size: 12px;">
-            <option value="view">View</option>
-            <option value="download">Download</option>
-          </select>
-          <button type="submit" style="padding: 3px 6px; font-size: 12px;">Share</button>
-        </form>
+  <% if (error) { %>
+    <div class="tv-error"><%= error %></div>
+  <% } %>
 
-      </li>
-    <% }) %>
-  </ul>
-<% } %>
+  <div class="tv-card">
+    <form class="tv-upload-form" method="post" action="/documents" enctype="multipart/form-data">
+      <input type="file" name="file" required>
+      <button class="tv-btn" type="submit">Upload document</button>
+    </form>
+  </div>
 
-<h2>Shared with me</h2>
-<% if (shared.length === 0) { %>
-  <p>Nothing has been shared with you.</p>
-<% } else { %>
-  <ul>
-    <% shared.forEach(function (d) { %>
-      <li>
-        <%= d.filename %> from <%= d.owner_email %> (<%= d.permission %>)
-        <a href="/documents/<%= d.id %>/view">View</a>
-        <% if (d.permission === 'download') { %>
-          <a href="/documents/<%= d.id %>/download">Download</a>
-        <% } %>
-      </li>
-    <% }) %>
-  </ul>
-<% } %>
+  <div class="tv-card">
+    <h2 style="margin-top: 0; font-size: 1.2rem;">Owned documents</h2>
+    <% if (owned.length === 0) { %>
+      <p class="tv-empty">You have not uploaded anything yet.</p>
+    <% } else { %>
+      <ul class="tv-list">
+        <% owned.forEach(function (d) {
+          const activeShares = (sharesByDoc && sharesByDoc[d.id]) ? sharesByDoc[d.id] : [];
+        %>
+          <li class="tv-item">
+            <div class="tv-item-top">
+              <div>
+                <span class="tv-file-title"><%= d.filename %></span>
+                <span class="tv-meta">(<%= (d.size_bytes / 1024).toFixed(1) %> KB)</span>
+              </div>
+              <div class="tv-actions">
+                <a class="tv-link" href="/documents/<%= d.id %>/view">View</a>
+                <a class="tv-link" href="/documents/<%= d.id %>/download">Download</a>
+              </div>
+            </div>
+
+            <form class="tv-share-box" action="/documents/<%= d.id %>/share" method="POST">
+              <input type="email" name="email" placeholder="Recipient email" required>
+              <select name="permission">
+                <option value="view">View</option>
+                <option value="download">Download</option>
+              </select>
+              <button class="tv-btn" type="submit" style="padding: 6px 12px; font-size: 0.84rem;">Share</button>
+            </form>
+
+            <% if (activeShares.length > 0) { %>
+              <div class="tv-shares-list">
+                <% activeShares.forEach(function (s) { %>
+                  <div class="tv-share-row">
+                    <div>
+                      <strong><%= s.grantee_email %></strong>
+                      <span class="tv-badge <%= s.permission === 'download' ? 'tv-badge-download' : 'tv-badge-view' %>">
+                        <%= s.permission %>
+                      </span>
+                    </div>
+                    <form action="/documents/<%= d.id %>/revoke" method="POST" style="margin: 0;">
+                      <input type="hidden" name="granteeId" value="<%= s.grantee_id %>">
+                      <button class="tv-btn-danger" type="submit">Revoke</button>
+                    </form>
+                  </div>
+                <% }) %>
+              </div>
+            <% } %>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </div>
+
+  <div class="tv-card">
+    <h2 style="margin-top: 0; font-size: 1.2rem;">Shared with me</h2>
+    <% if (shared.length === 0) { %>
+      <p class="tv-empty">Nothing has been shared with you.</p>
+    <% } else { %>
+      <ul class="tv-list">
+        <% shared.forEach(function (d) { %>
+          <li class="tv-item">
+            <div class="tv-item-top">
+              <div>
+                <span class="tv-file-title"><%= d.filename %></span>
+                <span class="tv-meta">from <%= d.owner_email %> · <%= (d.size_bytes / 1024).toFixed(1) %> KB</span>
+                <span class="tv-badge <%= d.permission === 'download' ? 'tv-badge-download' : 'tv-badge-view' %>">
+                  <%= d.permission %>
+                </span>
+              </div>
+              <div class="tv-actions">
+                <a class="tv-link" href="/documents/<%= d.id %>/view">View</a>
+                <% if (d.permission === 'download') { %>
+                  <a class="tv-link" href="/documents/<%= d.id %>/download">Download</a>
+                <% } %>
+              </div>
+            </div>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </div>
+</div>
+
 <%- include('partials/footer') %>
