@@ -60,14 +60,12 @@
     .tv-nav-links a.tv-login-link {
       color: var(--accent);
     }
-    .tv-nav-links a:hover {
-      opacity: 0.8;
-    }
     .tv-profile-wrap {
       position: relative;
       display: inline-block;
     }
     .tv-profile-btn {
+      list-style: none;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -80,11 +78,13 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .tv-profile-btn::-webkit-details-marker {
+      display: none;
+    }
     .tv-profile-btn:hover {
       background: #e2e8f0;
     }
     .tv-profile-menu {
-      display: none;
       position: absolute;
       right: 0;
       top: calc(100% + 8px);
@@ -95,9 +95,6 @@
       box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
       padding: 10px;
       z-index: 50;
-    }
-    .tv-profile-wrap.open .tv-profile-menu {
-      display: block;
     }
     .tv-profile-email {
       font-size: 0.8rem;
@@ -144,18 +141,18 @@
       <nav class="tv-nav-links">
         <% if (typeof currentUser !== 'undefined' && currentUser) { %>
           <a href="/">Home</a>
-          <div class="tv-profile-wrap" id="tvProfileDropdown">
-            <button type="button" class="tv-profile-btn" onclick="document.getElementById('tvProfileDropdown').classList.toggle('open')" aria-label="Profile menu">
+          <details class="tv-profile-wrap">
+            <summary class="tv-profile-btn" aria-label="Profile menu">
               <span>👤</span>
               <span>▾</span>
-            </button>
+            </summary>
             <div class="tv-profile-menu">
               <div class="tv-profile-email"><%= currentUser.email %></div>
               <form method="post" action="/logout" style="margin: 0;">
                 <button class="tv-logout-btn" type="submit">Log out</button>
               </form>
             </div>
-          </div>
+          </details>
         <% } else { %>
           <a class="tv-login-link" href="/login">Log in</a>
           <a href="/signup">Sign up</a>
