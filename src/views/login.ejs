@@ -1,10 +1,160 @@
 <%- include('partials/header') %>
-<h1>Log in</h1>
-<% if (notice) { %><p class="notice"><%= notice %></p><% } %>
-<% if (error) { %><p class="error"><%= error %></p><% } %>
-<form method="post" action="/login">
-  <label>Email <input type="email" name="email" value="<%= email %>" required autocomplete="username"></label>
-  <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
-  <button type="submit">Log in</button>
-</form>
+
+<style>
+  .tv-auth-shell {
+    min-height: calc(100vh - 130px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 0;
+  }
+  .tv-auth-card {
+    width: 100%;
+    max-width: 420px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 28px 26px;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.05);
+  }
+  .tv-auth-brand-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .tv-auth-title {
+    margin: 0;
+    font-size: 1.7rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: #0f172a;
+  }
+  .tv-auth-subtitle {
+    margin: 6px 0 20px;
+    font-size: 0.92rem;
+    color: #475569;
+  }
+  .tv-auth-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    font-size: 0.88rem;
+    font-weight: 500;
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+  }
+  .tv-auth-form {
+    display: grid;
+    gap: 14px;
+  }
+  .tv-field {
+    display: grid;
+    gap: 6px;
+  }
+  .tv-field label {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #1e293b;
+  }
+  .tv-field input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    color: #0f172a;
+    background: #ffffff;
+  }
+  .tv-field input:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  }
+  .tv-submit-btn {
+    margin-top: 4px;
+    width: 100%;
+    padding: 11px 16px;
+    border: none;
+    border-radius: 8px;
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 0.96rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tv-submit-btn:hover {
+    background: #1e293b;
+  }
+  .tv-auth-footer {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid #f1f5f9;
+    font-size: 0.88rem;
+    color: #64748b;
+    text-align: center;
+  }
+  .tv-auth-footer a {
+    color: #2563eb;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .tv-auth-footer a:hover {
+    text-decoration: underline;
+  }
+</style>
+
+<div class="tv-auth-shell">
+  <div class="tv-auth-card">
+    <div class="tv-auth-brand-row">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="2" y="2" width="20" height="20" rx="7" fill="#0f172a"/>
+        <path d="M12 6.5L17 8.7V12.4C17 15.6 14.85 18.45 12 19.3C9.15 18.45 7 15.6 7 12.4V8.7L12 6.5Z" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="round"/>
+        <circle cx="12" cy="12.5" r="1.6" fill="#ffffff"/>
+      </svg>
+      <h1 class="tv-auth-title">TrustVault</h1>
+    </div>
+
+    <p class="tv-auth-subtitle">Sign in to manage protected files, granular share permissions, and instant revocations.</p>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="tv-auth-error"><%= error %></div>
+    <% } %>
+
+    <form class="tv-auth-form" method="post" action="/login">
+      <div class="tv-field">
+        <label for="login-email">Email address</label>
+        <input
+          id="login-email"
+          type="email"
+          name="email"
+          value="<%= typeof email !== 'undefined' && email ? email : '' %>"
+          placeholder="you@example.com"
+          required
+          autocomplete="username"
+        >
+      </div>
+
+      <div class="tv-field">
+        <label for="login-password">Password</label>
+        <input
+          id="login-password"
+          type="password"
+          name="password"
+          placeholder="Enter your password"
+          required
+          autocomplete="current-password"
+        >
+      </div>
+
+      <button class="tv-submit-btn" type="submit">Log in to TrustVault</button>
+    </form>
+
+    <div class="tv-auth-footer">
+      New to TrustVault? <a href="/signup">Create an account</a>
+    </div>
+  </div>
+</div>
+
 <%- include('partials/footer') %>

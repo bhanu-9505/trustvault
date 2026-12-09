@@ -1,27 +1,116 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TrustVault</title>
-<style>
-  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
-  form { display: grid; gap: .75rem; max-width: 360px; }
-  input, button { padding: .5rem; font-size: 1rem; }
-  .error { color: #b00020; }
-  .notice { color: #146c2e; }
-  nav { display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem; }
-  nav form { display: inline; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TrustVault</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f172a;
+      --primary-hover: #1e293b;
+      --accent: #2563eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .tv-topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+    .tv-topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .tv-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+    }
+    .tv-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.92rem;
+    }
+    .tv-nav-links a {
+      text-decoration: none;
+      color: #334155;
+      font-weight: 600;
+    }
+    .tv-nav-links a:hover {
+      color: var(--accent);
+    }
+    .tv-user-pill {
+      font-size: 0.85rem;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .tv-logout-btn {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tv-logout-btn:hover {
+      background: #f8fafc;
+    }
+    .tv-page-container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+  </style>
 </head>
 <body>
-<nav>
-  <strong>TrustVault</strong>
-  <% if (user) { %>
-    <span><%= user.email %> (<%= user.role %>)</span>
-    <form method="post" action="/logout"><button type="submit">Log out</button></form>
-  <% } else { %>
-    <a href="/login">Log in</a>
-    <a href="/signup">Sign up</a>
-  <% } %>
-</nav>
+  <header class="tv-topbar">
+    <div class="tv-topbar-inner">
+      <a class="tv-brand" href="/">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="6" fill="#0f172a"/>
+          <path d="M12 6.5L17 8.7V12.4C17 15.6 14.85 18.45 12 19.3C9.15 18.45 7 15.6 7 12.4V8.7L12 6.5Z" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="round"/>
+          <circle cx="12" cy="12.5" r="1.6" fill="#ffffff"/>
+        </svg>
+        <span>TrustVault</span>
+      </a>
+
+      <nav class="tv-nav-links">
+        <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+          <span class="tv-user-pill"><%= currentUser.email %></span>
+          <form method="post" action="/logout" style="margin: 0;">
+            <button class="tv-logout-btn" type="submit">Log out</button>
+          </form>
+        <% } else { %>
+          <a href="/login">Log in</a>
+          <a href="/signup">Sign up</a>
+        <% } %>
+      </nav>
+    </div>
+  </header>
+  <main class="tv-page-container">
