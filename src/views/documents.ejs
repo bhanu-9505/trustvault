@@ -1,55 +1,62 @@
 <%- include("partials/header") %>
 <style>
-  .tv-page { max-width: 860px; margin: 0 auto; padding: 8px 0 16px; }
-  .tv-title-block { margin-bottom: 16px; }
-  .tv-title-block h1 { margin: 0; font-size: 1.5rem; font-weight: 800; color: #0f172a; letter-spacing: -0.02em; }
-  .tv-title-block p { margin: 3px 0 0; font-size: 0.86rem; color: #64748b; }
-  .tv-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
-  .tv-upload-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; }
+  body { background: #f1f5f9; }
+  .tv-page { max-width: 960px; margin: 0 auto; padding: 12px 0 24px; }
+  .tv-hero-bar { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+  .tv-hero-bar h1 { margin: 0; font-size: 1.55rem; font-weight: 800; color: #0f172a; letter-spacing: -0.02em; }
+  .tv-hero-bar p { margin: 4px 0 0; font-size: 0.86rem; color: #475569; }
+  .tv-upload-card { background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px 20px; margin-bottom: 22px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); }
+  .tv-upload-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
   .tv-upload-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .tv-btn-blue { background: #2563eb; color: #ffffff; border: none; border-radius: 8px; padding: 8px 14px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+  .tv-btn-blue { background: #2563eb; color: #ffffff; border: none; border-radius: 8px; padding: 8px 16px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
   .tv-btn-blue:hover { background: #1d4ed8; }
   .tv-progress { display: none; margin-top: 10px; height: 4px; width: 100%; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
   .tv-upload-form.is-submitting .tv-progress { display: block; }
   @keyframes tvLoad { 0% { width: 15%; } 50% { width: 75%; } 100% { width: 95%; } }
   .tv-progress-bar { height: 100%; width: 25%; background: #2563eb; animation: tvLoad 1s ease-in-out infinite; }
-  .tv-h2 { margin: 0 0 12px; font-size: 1rem; font-weight: 700; color: #0f172a; }
-  .tv-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-  .tv-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; }
-  .tv-item-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-  .tv-fname { font-weight: 700; font-size: 0.92rem; color: #0f172a; }
-  .tv-meta { font-size: 0.78rem; color: #64748b; margin-left: 6px; }
-  .tv-actions { display: flex; gap: 8px; }
-  .tv-link { text-decoration: none; font-size: 0.82rem; font-weight: 600; color: #2563eb; padding: 4px 8px; border-radius: 6px; background: #eff6ff; }
+  .tv-section { margin-bottom: 24px; }
+  .tv-sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .tv-sec-head h2 { margin: 0; font-size: 1.05rem; font-weight: 800; color: #0f172a; }
+  .tv-count-pill { background: #e2e8f0; color: #334155; font-size: 0.75rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; }
+  .tv-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(390px, 1fr)); gap: 14px; }
+  .tv-doc-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 15px 16px; box-shadow: 0 2px 6px rgba(15,23,42,0.03); display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+  .tv-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .tv-fname { font-weight: 700; font-size: 0.94rem; color: #0f172a; word-break: break-all; display: block; }
+  .tv-meta { font-size: 0.78rem; color: #64748b; margin-top: 2px; display: block; }
+  .tv-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .tv-link { text-decoration: none; font-size: 0.8rem; font-weight: 600; color: #1d4ed8; padding: 5px 10px; border-radius: 7px; background: #eff6ff; border: 1px solid #dbeafe; }
   .tv-link:hover { background: #dbeafe; }
-  .tv-share-form { margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .tv-share-form input, .tv-share-form select { padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.83rem; background: #ffffff; color: #0f172a; }
-  .tv-btn-dark { background: #0f172a; color: #ffffff; border: none; border-radius: 8px; padding: 6px 12px; font-size: 0.83rem; font-weight: 600; cursor: pointer; }
-  .tv-shares { margin-top: 8px; display: grid; gap: 6px; }
-  .tv-share-item { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 10px; font-size: 0.82rem; }
-  .tv-tag { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; padding: 2px 6px; border-radius: 6px; margin-left: 6px; background: #e0f2fe; color: #0369a1; }
-  .tv-revoke { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 6px; padding: 3px 9px; font-size: 0.76rem; font-weight: 600; cursor: pointer; }
-  .tv-err { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 9px 12px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 12px; }
-  .tv-empty { margin: 0; font-size: 0.85rem; color: #64748b; }
+  .tv-share-form { padding-top: 10px; border-top: 1px solid #f1f5f9; display: flex; gap: 6px; align-items: center; }
+  .tv-share-form input { flex: 1; min-width: 0; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 0.82rem; background: #f8fafc; color: #0f172a; }
+  .tv-share-form select { padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 0.82rem; background: #f8fafc; color: #0f172a; }
+  .tv-btn-dark { background: #0f172a; color: #ffffff; border: none; border-radius: 7px; padding: 6px 12px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+  .tv-shares { display: grid; gap: 6px; }
+  .tv-share-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 7px; padding: 5px 9px; font-size: 0.8rem; }
+  .tv-tag { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; padding: 2px 6px; border-radius: 5px; margin-left: 5px; background: #e0f2fe; color: #0369a1; }
+  .tv-revoke { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 6px; padding: 3px 8px; font-size: 0.74rem; font-weight: 600; cursor: pointer; }
+  .tv-err { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px 14px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 14px; }
+  .tv-empty-card { background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 18px; text-align: center; font-size: 0.85rem; color: #64748b; margin: 0; }
 </style>
 
 <div class="tv-page">
-  <div class="tv-title-block">
-    <h1>My documents</h1>
-    <p>Upload PDF, PNG, JPEG, GIF, or TXT files up to 5 MB and manage share access.</p>
+  <div class="tv-hero-bar">
+    <div>
+      <h1>My documents</h1>
+      <p>Store verified files up to 5 MB and control share permissions in real time.</p>
+    </div>
   </div>
 
   <% if (error) { %><div class="tv-err"><%= error %></div><% } %>
 
-  <div class="tv-card">
+  <div class="tv-upload-card">
     <form class="tv-upload-form" method="post" action="/documents" enctype="multipart/form-data" onsubmit="this.classList.add('is-submitting')">
       <div class="tv-upload-row">
         <div>
-          <div style="font-weight:700;font-size:0.9rem;color:#0f172a;">Upload document</div>
-          <div style="font-size:0.78rem;color:#64748b;">Verified file signature · Max 5 MB</div>
+          <div style="font-weight:700;font-size:0.94rem;color:#0f172a;">Upload a new document</div>
+          <div style="font-size:0.79rem;color:#64748b;">Allowed: PDF, PNG, JPEG, GIF, TXT · Max 5 MB</div>
         </div>
         <div class="tv-upload-controls">
-          <input type="file" name="file" required style="font-size:0.82rem;max-width:210px;">
+          <input type="file" name="file" required style="font-size:0.82rem;max-width:215px;">
           <button class="tv-btn-blue" type="submit">Upload</button>
         </div>
       </div>
@@ -57,23 +64,44 @@
     </form>
   </div>
 
-  <div class="tv-card">
-    <h2 class="tv-h2">Owned documents</h2>
+  <div class="tv-section">
+    <div class="tv-sec-head">
+      <h2>Owned documents</h2>
+      <span class="tv-count-pill"><%= owned.length %></span>
+    </div>
     <% if (owned.length === 0) { %>
-      <p class="tv-empty">No documents uploaded yet.</p>
+      <p class="tv-empty-card">No documents uploaded yet. Upload your first file above.</p>
     <% } else { %>
-      <ul class="tv-list">
+      <ul class="tv-grid">
         <% owned.forEach(function (d) { const activeShares = (sharesByDoc && sharesByDoc[d.id]) ? sharesByDoc[d.id] : []; %>
-          <li class="tv-item">
-            <div class="tv-item-top">
-              <div>
-                <span class="tv-fname"><%= d.filename %></span>
-                <span class="tv-meta">(<%= (d.size_bytes / 1024).toFixed(1) %> KB)</span>
+          <li class="tv-doc-card">
+            <div>
+              <div class="tv-item-top">
+                <div>
+                  <span class="tv-fname"><%= d.filename %></span>
+                  <span class="tv-meta"><%= (d.size_bytes / 1024).toFixed(1) %> KB</span>
+                </div>
+                <div class="tv-actions">
+                  <a class="tv-link" href="/documents/<%= d.id %>/view">View</a>
+                  <a class="tv-link" href="/documents/<%= d.id %>/download">Download</a>
+                </div>
               </div>
-              <div class="tv-actions">
-                <a class="tv-link" href="/documents/<%= d.id %>/view">View</a>
-                <a class="tv-link" href="/documents/<%= d.id %>/download">Download</a>
-              </div>
+              <% if (activeShares.length > 0) { %>
+                <div class="tv-shares" style="margin-top:10px;">
+                  <% activeShares.forEach(function (s) { %>
+                    <div class="tv-share-item">
+                      <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                        <span><%= s.grantee_email %></span>
+                        <span class="tv-tag"><%= s.permission %></span>
+                      </div>
+                      <form action="/documents/<%= d.id %>/revoke" method="POST" style="margin:0;flex-shrink:0;">
+                        <input type="hidden" name="granteeId" value="<%= s.grantee_id %>">
+                        <button class="tv-revoke" type="submit">Revoke</button>
+                      </form>
+                    </div>
+                  <% }) %>
+                </div>
+              <% } %>
             </div>
 
             <form class="tv-share-form" action="/documents/<%= d.id %>/share" method="POST">
@@ -84,42 +112,27 @@
               </select>
               <button class="tv-btn-dark" type="submit">Share</button>
             </form>
-
-            <% if (activeShares.length > 0) { %>
-              <div class="tv-shares">
-                <% activeShares.forEach(function (s) { %>
-                  <div class="tv-share-item">
-                    <div>
-                      <span><%= s.grantee_email %></span>
-                      <span class="tv-tag"><%= s.permission %></span>
-                    </div>
-                    <form action="/documents/<%= d.id %>/revoke" method="POST" style="margin:0;">
-                      <input type="hidden" name="granteeId" value="<%= s.grantee_id %>">
-                      <button class="tv-revoke" type="submit">Revoke</button>
-                    </form>
-                  </div>
-                <% }) %>
-              </div>
-            <% } %>
           </li>
         <% }) %>
       </ul>
     <% } %>
   </div>
 
-  <div class="tv-card">
-    <h2 class="tv-h2">Shared with me</h2>
+  <div class="tv-section">
+    <div class="tv-sec-head">
+      <h2>Shared with me</h2>
+      <span class="tv-count-pill"><%= shared.length %></span>
+    </div>
     <% if (shared.length === 0) { %>
-      <p class="tv-empty">Nothing shared with you yet.</p>
+      <p class="tv-empty-card">No documents have been shared with you yet.</p>
     <% } else { %>
-      <ul class="tv-list">
+      <ul class="tv-grid">
         <% shared.forEach(function (d) { %>
-          <li class="tv-item">
+          <li class="tv-doc-card">
             <div class="tv-item-top">
               <div>
                 <span class="tv-fname"><%= d.filename %></span>
-                <span class="tv-meta">from <%= d.owner_email %> · <%= (d.size_bytes / 1024).toFixed(1) %> KB</span>
-                <span class="tv-tag"><%= d.permission %></span>
+                <span class="tv-meta">From <%= d.owner_email %> · <%= (d.size_bytes / 1024).toFixed(1) %> KB <span class="tv-tag"><%= d.permission %></span></span>
               </div>
               <div class="tv-actions">
                 <a class="tv-link" href="/documents/<%= d.id %>/view">View</a>
