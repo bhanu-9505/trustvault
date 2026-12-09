@@ -1,9 +1,13 @@
   </main>
+  <footer style="max-width:860px;margin:28px auto 24px;padding:14px 20px 0;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:0.8rem;color:#64748b;">
+    <span>TrustVault · Secure document sharing &amp; revocation</span>
+    <span>Encrypted sessions · Audit-verified access</span>
+  </footer>
   <script>
-    document.addEventListener('click', function (e) {
-      var wrap = document.getElementById('tvProfileDropdown');
+    document.addEventListener("click", function (e) {
+      var wrap = document.getElementById("tvProfileDropdown");
       if (wrap && !wrap.contains(e.target)) {
-        wrap.classList.remove('open');
+        wrap.classList.remove("open");
       }
     });
   </script>
