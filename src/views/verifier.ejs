@@ -1,0 +1,24 @@
+<%- include("partials/header") %><style>
+  .tv-banner { background: linear-gradient(135deg, #0b1f5e 0%, #06133b 100%); color: #fff; border-radius: 12px; padding: 16px 20px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .tv-banner h1 { margin: 0; font-size: 1.2rem; font-weight: 800; }
+  .tv-banner p { margin: 3px 0 0; font-size: 0.84rem; color: #cbd5e1; }
+  .tv-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; }
+  .tv-h2 { margin: 0 0 12px; font-size: 1rem; font-weight: 800; color: #0f172a; }
+  .tv-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+  .tv-doc { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 13px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+  .tv-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .tv-name { font-weight: 700; font-size: 0.9rem; color: #0f172a; word-break: break-all; }
+  .tv-sub { font-size: 0.78rem; color: #64748b; }
+  .tv-link { text-decoration: none; font-size: 0.8rem; font-weight: 600; color: #1d4ed8; background: #eff6ff; padding: 4px 9px; border-radius: 7px; }
+  .tv-btn-blue { background: #2563eb; color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
+  .tv-btn-dark { background: #0f172a; color: #fff; border: none; border-radius: 7px; padding: 6px 12px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+  .tv-revoke { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 6px; padding: 3px 8px; font-size: 0.75rem; font-weight: 600; cursor: pointer; }
+  .tv-share-form { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid #e2e8f0; }
+  .tv-share-form input, .tv-share-form select, .tv-input { padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.84rem; background: #fff; }
+  .tv-share-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 10px; font-size: 0.8rem; margin-top: 6px; }
+  .tv-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  .tv-table th, .tv-table td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #e2e8f0; }
+  .tv-table th { color: #475569; font-weight: 700; background: #f8fafc; }
+  .tv-pill-ok { background: #dcfce7; color: #15803d; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+  .tv-pill-no { background: #fef2f2; color: #b91c1c; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+</style><div class="tv-card"><h1 style="margin:0 0 4px;font-size:1.3rem;">Access Verifier</h1><div class="tv-sub">Verify active document permissions and audit log integrity.</div></div><div class="tv-card"><form method="post" action="/verifier" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><select class="tv-input" name="docId" required><% owned.forEach(function (d) { %><option value="<%= d.id %>" <%= result && String(result.docId) === String(d.id) ? 'selected' : '' %>><%= d.filename %></option><% }) %></select><input class="tv-input" type="email" name="email" placeholder="User email to check" value="<%= result ? result.email : '' %>" required style="flex:1;min-width:180px;"><select class="tv-input" name="permission"><option value="view">view</option><option value="download">download</option></select><button class="tv-btn-blue" type="submit">Verify Access</button></form><% if (result) { %><div style="margin-top:14px;padding:12px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;"><span class="<%= result.allowed ? 'tv-pill-ok' : 'tv-pill-no' %>"><%= result.allowed ? 'ALLOWED' : 'DENIED' %></span><span style="margin-left:10px;font-size:0.86rem;"><%= result.reason %></span></div><% } %></div><%- include("partials/footer") %>

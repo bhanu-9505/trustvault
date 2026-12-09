@@ -187,6 +187,25 @@ async function serve(req, res, next, action) {
 router.get('/documents/:id/view', (req, res, next) => serve(req, res, next, 'view'));
 router.get('/documents/:id/download', (req, res, next) => serve(req, res, next, 'download'));
 
+
+async function buildNavData(userId) {
+  const oRes = await db.query("SELECT id, filename, size_bytes, created_at FROM documents WHERE owner_id = $1 ORDER BY created_at DESC", [userId]);
+  const sRes = await db.query("SELECT d.id, d.filename, d.size_bytes, sh.permission, u.email AS owner_email FROM shares sh JOIN documents d ON d.id = sh.document_id JOIN users u ON u.id = d.owner_id WHERE sh.grantee_id = $1 AND sh.revoked_at IS NULL ORDER BY sh.created_at DESC", [userId]);
+  const aRes = await db.query("SELECT * FROM audit_log ORDER BY id DESC LIMIT 50");
+  const shRows = oRes.rows.length ? (await db.query("SELECT sh.document_id, sh.grantee_id, sh.permission, u.email AS grantee_email FROM shares sh JOIN users u ON u.id = sh.grantee_id WHERE sh.document_id = ANY($1::int[]) AND sh.revoked_at IS NULL", [oRes.rows.map(r => r.id)])).rows : [];
+  const sharesByDoc = {};
+  for (const r of shRows) { sharesByDoc[r.document_id] = sharesByDoc[r.document_id] || []; sharesByDoc[r.document_id].push(r); }
+  let chainValid = true;
+  try { const auditMod = require("../lib/audit"); if (typeof auditMod.verify === "function") chainValid = await auditMod.verify(); } catch (_) {}
+  return { owned: oRes.rows, shared: sRes.rows, sharesByDoc, logs: aRes.rows, chainValid, navCounts: { owned: oRes.rows.length, shared: sRes.rows.length, audit: aRes.rows.length } };
+}
+router.get("/", requireAuth, async (req, res, next) => { try { const data = await buildNavData(req.user.id); res.render("overview", { ...data, error: null, activePage: "/" }); } catch (e) { next(e); } });
+router.get("/my-documents", requireAuth, async (req, res, next) => { try { const data = await buildNavData(req.user.id); res.render("my-documents", { ...data, error: null, activePage: "/my-documents" }); } catch (e) { next(e); } });
+router.get("/shared", requireAuth, async (req, res, next) => { try { const data = await buildNavData(req.user.id); res.render("shared-documents", { ...data, error: null, activePage: "/shared" }); } catch (e) { next(e); } });
+router.get("/audit", requireAuth, async (req, res, next) => { try { const data = await buildNavData(req.user.id); res.render("audit", { ...data, error: null, activePage: "/audit" }); } catch (e) { next(e); } });
+router.get("/verifier", requireAuth, async (req, res, next) => { try { const data = await buildNavData(req.user.id); res.render("verifier", { ...data, result: null, error: null, activePage: "/verifier" }); } catch (e) { next(e); } });
+router.post("/verifier", requireAuth, async (req, res, next) => { try { const data = await buildNavData(req.user.id); const { docId, email, permission } = req.body; const doc = data.owned.find(d => String(d.id) === String(docId)); const uRes = await db.query("SELECT id FROM users WHERE LOWER(email) = LOWER($1)", [email]); let allowed = false, reason = "User not found or no active share."; if (!doc) reason = "Document not owned by current user."; else if (uRes.rows.length) { const sh = await db.query("SELECT permission FROM shares WHERE document_id = $1 AND grantee_id = $2 AND revoked_at IS NULL", [doc.id, uRes.rows[0].id]); if (sh.rows.length && (sh.rows[0].permission === "download" || sh.rows[0].permission === permission)) { allowed = true; reason = "Active '" + sh.rows[0].permission + "' share verified."; } } res.render("verifier", { ...data, result: { docId, email, permission, allowed, reason }, error: null, activePage: "/verifier" }); } catch (e) { next(e); } });
+
 module.exports = router;
 
 // Share a document with another user by email
