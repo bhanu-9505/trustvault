@@ -36,12 +36,59 @@
   .tv-revoke { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 6px; padding: 3px 8px; font-size: 0.74rem; font-weight: 600; cursor: pointer; }
   .tv-err { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px 14px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 14px; }
   .tv-empty-card { background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 18px; text-align: center; font-size: 0.85rem; color: #64748b; margin: 0; }
+
+  .tv-motto-banner {
+    background: linear-gradient(135deg, #0b1f5e 0%, #06133b 100%);
+    color: #ffffff;
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 20px rgba(6, 19, 59, 0.16);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .tv-motto-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+  }
+  .tv-motto-sub {
+    margin: 4px 0 0;
+    font-size: 0.86rem;
+    color: #cbd5e1;
+  }
+  .tv-motto-pill {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #bfdbfe;
+    background: rgba(37, 99, 235, 0.28);
+    border: 1px solid rgba(147, 197, 253, 0.28);
+    padding: 5px 11px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
 </style>
 
 <div class="tv-page">
+
+  <div class="tv-motto-banner">
+    <div>
+      <h1 class="tv-motto-title">Your documents. Your rules. Protected at every step.</h1>
+      <p class="tv-motto-sub">Server-enforced access control, instant revocation, and a tamper-evident audit trail.</p>
+    </div>
+    <span class="tv-motto-pill">Encrypted storage · Granular share control</span>
+  </div>
+
   <div class="tv-hero-bar">
     <div>
-      <h1>My documents</h1>
+      <h2 style="margin:0;font-size:1.25rem;font-weight:800;color:#0f172a;letter-spacing:-0.02em;">My documents</h2>
       <p>Store verified files up to 5 MB and control share permissions in real time.</p>
     </div>
   </div>
