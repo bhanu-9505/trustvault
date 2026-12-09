@@ -143,7 +143,7 @@ router.post('/documents', (req, res, next) => {
         });
       });
 
-      res.redirect('/');
+      res.redirect('/?toast=Document+uploaded');
     } catch (err) {
       next(err);
     }
@@ -229,7 +229,7 @@ router.post('/documents/:id/share', async (req, res, next) => {
       });
     });
 
-    res.redirect('/');
+    res.redirect('/?toast=Document+shared');
   } catch (err) {
     if (err instanceof AccessError) {
       return showError(res, err);
@@ -268,7 +268,7 @@ router.post('/documents/:id/revoke', async (req, res, next) => {
       });
     });
 
-    res.redirect('/');
+    res.redirect('/?toast=Access+revoked');
   } catch (err) {
     if (err instanceof AccessError) {
       return showError(res, err);

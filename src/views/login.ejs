@@ -157,6 +157,44 @@
   </style>
 </head>
 <body>
+
+<style>
+  @keyframes tvToastLife {
+    0% { opacity: 0; transform: translate(-50%, -10px); }
+    14% { opacity: 1; transform: translate(-50%, 0); }
+    82% { opacity: 1; transform: translate(-50%, 0); }
+    100% { opacity: 0; transform: translate(-50%, -8px); pointer-events: none; }
+  }
+  .tv-toast {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translate(-50%, 0);
+    background: #0f172a;
+    color: #ffffff;
+    border: 1px solid #334155;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    z-index: 9999;
+    animation: tvToastLife 1.6s ease forwards;
+  }
+  .tv-toast-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #22c55e;
+  }
+</style>
+<% if (typeof toast !== "undefined" && toast) { %>
+  <div class="tv-toast" role="status"><span class="tv-toast-dot"></span><span><%= toast %></span></div>
+<% } %>
+
   <div class="tv-split">
     <section class="tv-left">
       <a class="tv-brand" href="/">

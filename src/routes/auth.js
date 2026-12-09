@@ -104,7 +104,7 @@ router.post('/login', async (req, res, next) => {
     await regenerate(req);
     req.session.userId = user.id;
     await save(req);
-    res.redirect('/');
+    res.redirect('/?toast=Logged+in');
   } catch (err) {
     next(err);
   }
@@ -115,7 +115,7 @@ router.post('/logout', requireAuth, (req, res, next) => {
   req.session.destroy((err) => {
     if (err) return next(err);
     res.clearCookie('tv.sid');
-    res.redirect('/login');
+    res.redirect('/login?toast=Logged+out');
   });
 });
 
