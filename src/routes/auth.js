@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const express = require('express');
 const bcrypt = require('bcrypt');
 const db = require('../db');
@@ -117,6 +118,77 @@ router.post('/logout', requireAuth, (req, res, next) => {
     res.clearCookie('tv.sid');
     res.redirect('/login?toast=Logged+out');
   });
+});
+
+
+router.get("/auth/google", async (req, res, next) => {
+  try {
+    if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CALLBACK_URL) {
+      return res.status(500).send("Google OAuth env vars missing.");
+    }
+    const state = crypto.randomBytes(16).toString("hex");
+    req.session.oauthState = state;
+    await save(req);
+    const q = new URLSearchParams({
+      client_id: process.env.GOOGLE_CLIENT_ID,
+      redirect_uri: process.env.GOOGLE_CALLBACK_URL,
+      response_type: "code",
+      scope: "openid email profile",
+      state,
+      prompt: "select_account"
+    });
+    res.redirect("https://accounts.google.com/o/oauth2/v2/auth?" + q.toString());
+  } catch (e) { next(e); }
+});
+
+router.get("/auth/google/callback", async (req, res, next) => {
+  try {
+    const { code, state } = req.query;
+    if (!code || !state || state !== req.session.oauthState) {
+      return res.status(400).render("login", { error: "Invalid Google sign-in state.", notice: null, email: "" });
+    }
+    delete req.session.oauthState;
+    const tRes = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        code: String(code),
+        client_id: process.env.GOOGLE_CLIENT_ID,
+        client_secret: process.env.GOOGLE_CLIENT_SECRET,
+        redirect_uri: process.env.GOOGLE_CALLBACK_URL,
+        grant_type: "authorization_code"
+      })
+    });
+    const tData = await tRes.json();
+    if (!tRes.ok || !tData.access_token) {
+      return res.status(401).render("login", { error: "Google token exchange failed.", notice: null, email: "" });
+    }
+    const uRes = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
+      headers: { Authorization: "Bearer " + tData.access_token }
+    });
+    const prof = await uRes.json();
+    const email = String(prof.email || "").trim().toLowerCase();
+    if (!uRes.ok || !email || prof.email_verified === false) {
+      return res.status(401).render("login", { error: "Verified Google email required.", notice: null, email: "" });
+    }
+    let userId;
+    await db.withTransaction(async (client) => {
+      const ex = await client.query("SELECT id FROM users WHERE lower(email) = $1", [email]);
+      if (ex.rows.length > 0) {
+        userId = ex.rows[0].id;
+        await audit.append(client, { actorId: userId, action: "login", detail: "google_oauth" });
+      } else {
+        const pwHash = await bcrypt.hash(crypto.randomBytes(24).toString("hex"), BCRYPT_COST);
+        const ins = await client.query("INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id", [email, pwHash]);
+        userId = ins.rows[0].id;
+        await audit.append(client, { actorId: userId, action: "signup", detail: "google_oauth" });
+      }
+    });
+    await regenerate(req);
+    req.session.userId = userId;
+    await save(req);
+    res.redirect("/?toast=Logged+in");
+  } catch (e) { next(e); }
 });
 
 module.exports = router;
