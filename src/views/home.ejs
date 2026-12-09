@@ -1,4 +1,164 @@
-<%- include('partials/header') %>
-<h1>Welcome</h1>
-<p>You are signed in. Document upload and sharing come next.</p>
-<%- include('partials/footer') %>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TrustVault — Welcome</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .tv-welcome {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+    }
+    .tv-left {
+      background: linear-gradient(155deg, #07113b 0%, #0d1f6b 65%, #122b8c 100%);
+      color: #ffffff;
+      padding: 48px 52px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .tv-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.3rem;
+      letter-spacing: -0.02em;
+    }
+    .tv-heading {
+      margin: 0 0 14px;
+      font-size: clamp(2.4rem, 4.2vw, 3.5rem);
+      font-weight: 900;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+    }
+    .tv-desc {
+      margin: 0 0 28px;
+      font-size: 1.08rem;
+      color: rgba(255, 255, 255, 0.84);
+      max-width: 480px;
+      line-height: 1.6;
+    }
+    .tv-cta-row {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.65);
+      padding: 5px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      gap: 4px;
+    }
+    .tv-cta-login {
+      text-decoration: none;
+      background: #2563eb;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 10px 24px;
+      border-radius: 999px;
+    }
+    .tv-cta-login:hover {
+      background: #1d4ed8;
+    }
+    .tv-cta-signup {
+      text-decoration: none;
+      color: #e2e8f0;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 10px 22px;
+      border-radius: 999px;
+    }
+    .tv-cta-signup:hover {
+      color: #ffffff;
+    }
+    .tv-right {
+      background: #ffffff;
+      padding: 44px 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tv-feature-box {
+      width: 100%;
+      max-width: 390px;
+      display: grid;
+      gap: 16px;
+    }
+    .tv-feature {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px 18px;
+      background: #f8fafc;
+    }
+    .tv-feature strong {
+      display: block;
+      font-size: 0.98rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      color: #0f172a;
+    }
+    .tv-feature span {
+      font-size: 0.88rem;
+      color: #475569;
+    }
+    @media (max-width: 860px) {
+      .tv-welcome { grid-template-columns: 1fr; }
+      .tv-left { padding: 32px 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="tv-welcome">
+    <section class="tv-left">
+      <a class="tv-brand" href="/">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="7" fill="rgba(255,255,255,0.14)"/>
+          <path d="M12 6.5L17 8.7V12.4C17 15.6 14.85 18.45 12 19.3C9.15 18.45 7 15.6 7 12.4V8.7L12 6.5Z" stroke="#60a5fa" stroke-width="1.8" stroke-linejoin="round"/>
+          <circle cx="12" cy="12.5" r="1.6" fill="#ffffff"/>
+        </svg>
+        <span>TrustVault</span>
+      </a>
+
+      <div>
+        <h1 class="tv-heading">Welcome to TrustVault</h1>
+        <p class="tv-desc">Start your journey now with secure document sharing, strict server-side permission checks, instant access revocation, and a hash-chained audit log.</p>
+        <div class="tv-cta-row">
+          <a class="tv-cta-login" href="/login">login</a>
+          <a class="tv-cta-signup" href="/signup">signup</a>
+        </div>
+      </div>
+
+      <div style="font-size: 0.85rem; color: rgba(255,255,255,0.65);">
+        Zero-trust document access &amp; verifiable audit trail
+      </div>
+    </section>
+
+    <section class="tv-right">
+      <div class="tv-feature-box">
+        <div class="tv-feature">
+          <strong>Granular Permissions</strong>
+          <span>Share files with explicit view or download rights checked on every request.</span>
+        </div>
+        <div class="tv-feature">
+          <strong>Instant Revocation</strong>
+          <span>Revoke access immediately and block stale or direct document links.</span>
+        </div>
+        <div class="tv-feature">
+          <strong>Hash-Chained Audit Log</strong>
+          <span>Append-only audit records verified end-to-end with cryptographic hashes.</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
