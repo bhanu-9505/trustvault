@@ -1,66 +1,303 @@
-<!doctype html>
+<%
+  const curPath = typeof activePage !== "undefined" && activePage ? activePage : "/";
+  const counts = typeof navCounts !== "undefined" && navCounts ? navCounts : { owned: 0, shared: 0, audit: 0 };
+%>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TrustVault</title>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f4f6fa; color: #0f172a; }
-    .tv-shell { display: flex; min-height: 100vh; }
-    .tv-sidebar { width: 244px; flex-shrink: 0; background: #060b14; color: #cbd5e1; display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid #152033; }
-    .tv-side-brand { display: flex; align-items: center; gap: 10px; padding: 18px 18px 16px; border-bottom: 1px solid #152033; text-decoration: none; color: #ffffff; font-weight: 800; font-size: 1.15rem; }
-    .tv-nav-group { padding: 12px 10px; display: flex; flex-direction: column; gap: 4px; }
-    .tv-nav-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 9px; text-decoration: none; color: #94a3b8; font-size: 0.9rem; font-weight: 600; }
-    .tv-nav-item:hover { background: #10192b; color: #f8fafc; }
-    .tv-nav-item.active { background: #172236; color: #ffffff; }
-    .tv-nav-left { display: flex; align-items: center; gap: 10px; }
-    .tv-badge-num { font-size: 0.78rem; color: #64748b; font-weight: 600; }
-    .tv-side-foot { padding: 14px 16px 18px; border-top: 1px solid #152033; font-size: 0.8rem; }
-    .tv-sync-row { display: flex; align-items: center; gap: 8px; color: #94a3b8; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid #152033; }
-    .tv-sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
-    .tv-user-name { color: #ffffff; font-weight: 700; font-size: 0.88rem; }
-    .tv-user-email { color: #64748b; font-size: 0.76rem; word-break: break-all; margin-top: 2px; }
-    .tv-role-tag { display: inline-block; margin-top: 6px; font-size: 0.74rem; color: #14b8a6; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .tv-signout-btn { margin-top: 12px; width: 100%; background: transparent; color: #e2e8f0; border: 1px solid #1e293b; border-radius: 8px; padding: 8px 10px; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
-    .tv-signout-btn:hover { background: #111c2e; }
-    .tv-main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-    .tv-topbar { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 11px 24px; display: flex; justify-content: flex-end; align-items: center; gap: 14px; }
-    .tv-topbar a { text-decoration: none; color: #1e293b; font-weight: 700; font-size: 0.9rem; }
-    .tv-content { flex: 1; padding: 20px 24px; max-width: 1040px; width: 100%; margin: 0 auto; }
-    @keyframes tvToastLife { 0% { opacity: 0; transform: translate(-50%, -10px); } 14% { opacity: 1; transform: translate(-50%, 0); } 82% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -8px); pointer-events: none; } }
-    .tv-toast { position: fixed; top: 16px; left: 50%; transform: translate(-50%, 0); background: #0f172a; color: #ffffff; border: 1px solid #334155; padding: 8px 16px; border-radius: 999px; font-size: 0.84rem; font-weight: 600; display: inline-flex; align-items: center; gap: 7px; z-index: 9999; animation: tvToastLife 1.6s ease forwards; }
-    .tv-toast-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; }
-    @media (max-width: 780px) { .tv-shell { flex-direction: column; } .tv-sidebar { width: 100%; } }
-  </style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .tv-topnav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 24px;
+      background: #06133b;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .tv-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .tv-nav-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: nowrap;
+      gap: 4px;
+      margin: 0 auto;
+    }
+    .tv-nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      text-decoration: none;
+      color: #cbd5e1;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      cursor: pointer;
+    }
+    .tv-nav-link:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+    .tv-nav-link.active {
+      background: #ffffff;
+      color: #06133b;
+    }
+    .tv-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: inherit;
+    }
+    .tv-nav-link.active .tv-badge {
+      background: #e2e8f0;
+      color: #06133b;
+    }
+    .tv-profile-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .tv-profile-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .tv-profile-btn:hover {
+      background: #1d4ed8;
+      border-color: #ffffff;
+      transform: scale(1.04);
+    }
+    .tv-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: #2563eb;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .tv-profile-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      min-width: 230px;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+      padding: 10px;
+      z-index: 60;
+    }
+    .tv-profile-menu.open {
+      display: block;
+    }
+    .tv-profile-meta {
+      padding: 6px 8px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 6px;
+    }
+    .tv-profile-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .tv-profile-email {
+      font-size: 0.76rem;
+      color: #64748b;
+      word-break: break-all;
+      margin-top: 2px;
+    }
+    .tv-profile-role {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #1d4ed8;
+      background: #eff6ff;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .tv-menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      text-align: left;
+      text-decoration: none;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #0f172a;
+      cursor: pointer;
+    }
+    .tv-menu-item:hover {
+      background: #f1f5f9;
+    }
+    .tv-menu-logout {
+      color: #b91c1c;
+    }
+    .tv-menu-logout:hover {
+      background: #fef2f2;
+    }
+    .tv-auth-links {
+      display: inline-flex;
+      gap: 8px;
+    }
+    .tv-auth-links a {
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .tv-main-col {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 22px 24px 28px;
+    }
+    .tv-content {
+      width: 100%;
+    }
+    .tv-card {
+      margin-bottom: 16px;
+    }
+    .tv-doc {
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .tv-doc:hover {
+      border-color: #cbd5e1;
+      background-color: #f1f5f9;
+    }
+    a, button, select, input[type="file"], input[type="submit"], [role="button"], .tv-link, .tv-btn-blue, .tv-btn-dark, .tv-revoke {
+      cursor: pointer;
+    }
+  
+  .tv-profile-wrap { position: relative; display: inline-flex; align-items: center; }
+  .tv-profile-menu {
+    display: none !important;
+    position: fixed;
+    top: 58px;
+    right: 24px;
+    min-width: 245px;
+    background: #ffffff;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.24);
+    padding: 12px;
+    z-index: 2147483647;
+  }
+  .tv-profile-wrap:focus-within .tv-profile-menu {
+    display: block !important;
+  }
+</style>
 </head>
 <body>
-<% if (typeof toast !== "undefined" && toast) { %><div class="tv-toast" role="status"><span class="tv-toast-dot"></span><span><%= toast %></span></div><% } %>
-<% const curPath = typeof activePage !== "undefined" ? activePage : "/"; const counts = typeof navCounts !== "undefined" ? navCounts : { owned: 0, shared: 0, audit: 0 }; %>
-<div class="tv-shell">
-  <% if (typeof currentUser !== "undefined" && currentUser) { %>
-  <aside class="tv-sidebar">
-    <div>
-      <a class="tv-side-brand" href="/"><svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#009688"/><rect x="9.5" y="14.5" width="13" height="9.5" rx="2.2" stroke="#ffffff" stroke-width="2.1"/><path d="M12.2 14.5V11.8C12.2 9.7 13.9 8 16 8C18.1 8 19.8 9.7 19.8 11.8V14.5" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/></svg><span>TrustVault</span></a>
-      <nav class="tv-nav-group">
-        <a class="tv-nav-item <%= curPath === '/' ? 'active' : '' %>" href="/"><span class="tv-nav-left"><span>▦</span><span>Overview</span></span></a>
-        <a class="tv-nav-item <%= curPath === '/my-documents' ? 'active' : '' %>" href="/my-documents"><span class="tv-nav-left"><span>📁</span><span>My Documents</span></span><span class="tv-badge-num"><%= counts.owned %></span></a>
-        <a class="tv-nav-item <%= curPath === '/shared' ? 'active' : '' %>" href="/shared"><span class="tv-nav-left"><span>👥</span><span>Shared with Me</span></span><span class="tv-badge-num"><%= counts.shared %></span></a>
-        <a class="tv-nav-item <%= curPath === '/audit' ? 'active' : '' %>" href="/audit"><span class="tv-nav-left"><span>🕒</span><span>Audit Trail</span></span><span class="tv-badge-num"><%= counts.audit %></span></a>
-        <a class="tv-nav-item <%= curPath === '/verifier' ? 'active' : '' %>" href="/verifier"><span class="tv-nav-left"><span>🛡</span><span>Access Verifier</span></span></a>
-      </nav>
-    </div>
-    <div class="tv-side-foot">
-      <div class="tv-sync-row"><span class="tv-sync-dot"></span><span>Live sync connected</span></div>
-      <div class="tv-user-name"><%= currentUser.email.split("@")[0] %></div>
-      <div class="tv-user-email"><%= currentUser.email %></div>
-      <div class="tv-role-tag">Vault Member</div>
-      <form method="post" action="/logout"><button class="tv-signout-btn" type="submit">↪ Sign out</button></form>
-    </div>
-  </aside>
-  <% } %>
-  <div class="tv-main-col">
-    <% if (!(typeof currentUser !== "undefined" && currentUser)) { %>
-    <header class="tv-topbar"><a href="/login">Log in</a><a href="/signup">Sign up</a></header>
+  <nav class="tv-topnav">
+    <a class="tv-brand" href="/">
+      <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="#0d9488"/>
+        <path d="M12.2 14.5V11.8C12.2 13.9 13.9 8 16 8C18.1 8 19.8 9.7 19.8 11.8V14.5" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/>
+        <rect x="9.5" y="14.5" width="13" height="9.5" rx="2.2" stroke="#ffffff" stroke-width="2.1"/>
+      </svg>
+      <span>TrustVault</span>
+    </a>
+
+    <% if (typeof currentUser !== "undefined" && currentUser) { %>
+      <div class="tv-nav-center">
+        <a class="tv-nav-link <%= curPath === "/" ? "active" : "" %>" href="/">Overview</a>
+        <a class="tv-nav-link <%= curPath === "/my-documents" ? "active" : "" %>" href="/my-documents">
+          <span>My Documents</span>
+          <span class="tv-badge"><%= counts.owned %></span>
+        </a>
+        <a class="tv-nav-link <%= curPath === "/shared" ? "active" : "" %>" href="/shared">
+          <span>Shared with Me</span>
+          <span class="tv-badge"><%= counts.shared %></span>
+        </a>
+        <a class="tv-nav-link <%= curPath === "/audit" ? "active" : "" %>" href="/audit">
+          <span>Audit Trail</span>
+          <span class="tv-badge"><%= counts.audit %></span>
+        </a>
+        <a class="tv-nav-link <%= curPath === "/verifier" ? "active" : "" %>" href="/verifier">Access Verifier</a>
+      </div>
+
+      <div class="tv-profile-wrap" id="tvProfileWrap" tabindex="0">
+        <button type="button" class="tv-profile-btn" id="tvProfileBtn" aria-haspopup="true" title="<%= currentUser.email %>"><%= String(currentUser.name || currentUser.email || "U").charAt(0) %></button>
+        <div class="tv-profile-menu" id="tvProfileMenu" role="menu">
+          <div style="padding-bottom:10px;border-bottom:1px solid #e2e8f0;margin-bottom:8px;">
+            <div style="font-size:0.92rem;font-weight:700;color:#0f172a;"><%= currentUser.name || String(currentUser.email || "").split("@")[0] %></div>
+            <div style="font-size:0.78rem;color:#475569;word-break:break-all;margin-top:2px;"><%= currentUser.email %></div>
+            <span style="display:inline-block;margin-top:6px;font-size:0.7rem;font-weight:700;color:#1d4ed8;background:#eff6ff;padding:2px 8px;border-radius:999px;">Vault Member</span>
+          </div>
+          <form method="post" action="/logout" style="margin:0;">
+            <button type="submit" style="display:block;width:100%;text-align:left;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:8px 10px;font-size:0.84rem;font-weight:700;color:#b91c1c;cursor:pointer;">Logout</button>
+          </form>
+        </div>
+      </div>
+      <% } else { %>
+      <div class="tv-auth-links">
+        <a href="/login">Log in</a>
+        <a href="/signup">Sign up</a>
+      </div>
     <% } %>
+  </nav>
+
+  <div class="tv-main-col">
     <main class="tv-content">
+      

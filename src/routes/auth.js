@@ -158,15 +158,16 @@ router.get("/auth/google/callback", async (req, res, next) => {
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({
         code: String(code),
-        client_id: process.env.GOOGLE_CLIENT_ID,
-        client_secret: process.env.GOOGLE_CLIENT_SECRET,
-        redirect_uri: process.env.GOOGLE_CALLBACK_URL,
+        client_id: String(process.env.GOOGLE_CLIENT_ID || "").trim(),
+        client_secret: String(process.env.GOOGLE_CLIENT_SECRET || "").trim(),
+        redirect_uri: String(process.env.GOOGLE_CALLBACK_URL || "").trim(),
         grant_type: "authorization_code"
       })
     });
     const tData = await tRes.json();
     if (!tRes.ok || !tData.access_token) {
-      return res.status(401).render("login", { error: "Google token exchange failed.", notice: null, email: "" });
+      console.error("Google token exchange error:", tData);
+      return res.status(401).render("login", { error: "Google token exchange failed: " + (tData.error_description || tData.error || "unknown"), notice: null, email: "" });
     }
     const uRes = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
       headers: { Authorization: "Bearer " + tData.access_token }

@@ -46,7 +46,7 @@ app.use((req, res) => res.status(404).render('error', { message: 'Not found.' })
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
   console.error(err); // details stay in the server log, never in the response
-  res.status(500).render('error', { message: 'Something went wrong.' });
+  res.status(500).render('error', { message: 'Something went wrong.', detail: err && (err.stack || err.message) ? (err.stack || err.message) : String(err) });
 });
 
 if (require.main === module) {
