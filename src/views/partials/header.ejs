@@ -11,8 +11,6 @@
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
-      --primary: #0f172a;
-      --primary-hover: #1e293b;
       --accent: #2563eb;
     }
     * { box-sizing: border-box; }
@@ -27,6 +25,8 @@
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       padding: 12px 20px;
+      position: relative;
+      z-index: 20;
     }
     .tv-topbar-inner {
       max-width: 960px;
@@ -34,7 +34,6 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 12px;
     }
     .tv-brand {
@@ -44,42 +43,84 @@
       text-decoration: none;
       color: var(--text);
       font-weight: 800;
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       letter-spacing: -0.02em;
     }
     .tv-nav-links {
       display: flex;
       align-items: center;
-      gap: 14px;
-      font-size: 0.92rem;
+      gap: 16px;
+      font-size: 0.95rem;
     }
     .tv-nav-links a {
       text-decoration: none;
-      color: #334155;
-      font-weight: 600;
+      color: #1e293b;
+      font-weight: 700;
     }
-    .tv-nav-links a:hover {
+    .tv-nav-links a.tv-login-link {
       color: var(--accent);
     }
-    .tv-user-pill {
-      font-size: 0.85rem;
-      color: #475569;
-      background: #f1f5f9;
-      padding: 4px 10px;
-      border-radius: 999px;
+    .tv-nav-links a:hover {
+      opacity: 0.8;
     }
-    .tv-logout-btn {
-      background: #ffffff;
+    .tv-profile-wrap {
+      position: relative;
+      display: inline-block;
+    }
+    .tv-profile-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
       color: #0f172a;
       border: 1px solid #cbd5e1;
-      border-radius: 7px;
+      border-radius: 999px;
       padding: 6px 12px;
-      font-size: 0.85rem;
-      font-weight: 600;
+      font-size: 0.9rem;
+      font-weight: 700;
       cursor: pointer;
     }
+    .tv-profile-btn:hover {
+      background: #e2e8f0;
+    }
+    .tv-profile-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      min-width: 210px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+      padding: 10px;
+      z-index: 50;
+    }
+    .tv-profile-wrap.open .tv-profile-menu {
+      display: block;
+    }
+    .tv-profile-email {
+      font-size: 0.8rem;
+      color: #475569;
+      padding: 4px 8px 8px;
+      border-bottom: 1px solid #f1f5f9;
+      margin-bottom: 8px;
+      word-break: break-all;
+    }
+    .tv-logout-btn {
+      width: 100%;
+      background: #b91c1c;
+      color: #ffffff;
+      border: none;
+      border-radius: 7px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
     .tv-logout-btn:hover {
-      background: #f8fafc;
+      background: #991b1b;
     }
     .tv-page-container {
       max-width: 960px;
@@ -102,12 +143,21 @@
 
       <nav class="tv-nav-links">
         <% if (typeof currentUser !== 'undefined' && currentUser) { %>
-          <span class="tv-user-pill"><%= currentUser.email %></span>
-          <form method="post" action="/logout" style="margin: 0;">
-            <button class="tv-logout-btn" type="submit">Log out</button>
-          </form>
+          <a href="/">Home</a>
+          <div class="tv-profile-wrap" id="tvProfileDropdown">
+            <button type="button" class="tv-profile-btn" onclick="document.getElementById('tvProfileDropdown').classList.toggle('open')" aria-label="Profile menu">
+              <span>👤</span>
+              <span>▾</span>
+            </button>
+            <div class="tv-profile-menu">
+              <div class="tv-profile-email"><%= currentUser.email %></div>
+              <form method="post" action="/logout" style="margin: 0;">
+                <button class="tv-logout-btn" type="submit">Log out</button>
+              </form>
+            </div>
+          </div>
         <% } else { %>
-          <a href="/login">Log in</a>
+          <a class="tv-login-link" href="/login">Log in</a>
           <a href="/signup">Sign up</a>
         <% } %>
       </nav>

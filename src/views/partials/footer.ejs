@@ -1,3 +1,11 @@
   </main>
+  <script>
+    document.addEventListener('click', function (e) {
+      var wrap = document.getElementById('tvProfileDropdown');
+      if (wrap && !wrap.contains(e.target)) {
+        wrap.classList.remove('open');
+      }
+    });
+  </script>
 </body>
 </html>
