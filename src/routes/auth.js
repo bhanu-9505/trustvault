@@ -123,8 +123,13 @@ router.post('/logout', requireAuth, (req, res, next) => {
 
 router.get("/auth/google", async (req, res, next) => {
   try {
-    if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CALLBACK_URL) {
-      return res.status(500).send("Google OAuth env vars missing.");
+    const cid = process.env.GOOGLE_CLIENT_ID || "";
+    if (!cid || cid.startsWith("YOUR_") || !process.env.GOOGLE_CALLBACK_URL) {
+      return res.status(200).render("login", {
+        error: "Google OAuth keys are not configured yet. Sign in with your email and password below, or add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to .env.",
+        notice: null,
+        email: ""
+      });
     }
     const state = crypto.randomBytes(16).toString("hex");
     req.session.oauthState = state;
