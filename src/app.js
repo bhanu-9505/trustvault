@@ -36,6 +36,7 @@ app.use(
   })
 );
 app.use(loadUser);
+app.use((req, res, next) => { res.locals.currentUser = req.user || null; next(); });
 
 app.use(require('./routes/auth'));
 app.use(require('./routes/documents'));
