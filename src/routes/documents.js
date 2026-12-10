@@ -305,8 +305,6 @@ router.get("/audit", requireAuth, async (req, res, next) => {
 router.get("/verifier", requireAuth, async (req, res, next) => { try { const data = await buildNavData(req.user.id); res.render("verifier", { ...data, result: null, error: null, activePage: "/verifier" }); } catch (e) { next(e); } });
 router.post("/verifier", requireAuth, async (req, res, next) => { try { const data = await buildNavData(req.user.id); const { docId, email, permission } = req.body; const doc = data.owned.find(d => String(d.id) === String(docId)) || data.shared.find(d => String(d.id) === String(docId)); const uRes = await db.query("SELECT id FROM users WHERE LOWER(email) = LOWER($1)", [email]); let allowed = false, reason = "User not found or no active share."; if (!doc) reason = "Document not owned by current user."; else if (uRes.rows.length) { const sh = await db.query("SELECT permission FROM shares WHERE document_id = $1 AND grantee_id = $2 AND revoked_at IS NULL", [doc.id, uRes.rows[0].id]); if (sh.rows.length && (sh.rows[0].permission === "download" || sh.rows[0].permission === permission)) { allowed = true; reason = "Active '" + sh.rows[0].permission + "' share verified."; } } res.render("verifier", { ...data, result: { docId, email, permission, allowed, reason }, error: null, activePage: "/verifier" }); } catch (e) { next(e); } });
 
-module.exports = router;
-
 // Share a document with another user by email
 router.post('/documents/:id/share', async (req, res, next) => {
   try {
@@ -394,3 +392,5 @@ router.post('/documents/:id/revoke', async (req, res, next) => {
     next(err);
   }
 });
+
+module.exports = router;
