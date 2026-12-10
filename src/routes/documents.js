@@ -268,6 +268,13 @@ router.get("/audit/export.csv", requireAuth, async (req, res, next) => {
   try {
     const data = await buildNavData(req.user.id);
     const docNameMap = {};
+    for (const l of (data.logs || [])) {
+      if (l.document_id && l.detail) {
+        const m = String(l.detail).match(/\(doc:\s*([^)]+)\)|"([^"]+)"/);
+        const parsed = (m && (m[1] || m[2])) ? (m[1] || m[2]).trim() : "";
+        if (parsed && !docNameMap[String(l.document_id)]) docNameMap[String(l.document_id)] = parsed;
+      }
+    }
     for (const d of (data.owned || [])) docNameMap[String(d.id)] = d.filename || d.name || String(d.id);
     for (const d of (data.shared || [])) docNameMap[String(d.id)] = d.filename || d.name || String(d.id);
 
@@ -389,6 +396,37 @@ router.post('/documents/:id/revoke', async (req, res, next) => {
     if (err instanceof AccessError) {
       return showError(res, err);
     }
+    next(err);
+  }
+});
+
+
+
+router.post("/security-notices", requireAuth, async (req, res, next) => {
+  try {
+    const rawEmail = String((req.body && req.body.email) || "").trim().toLowerCase();
+    if (!rawEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)) {
+      return res.redirect("/?toast=Enter+a+valid+email+for+notices");
+    }
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS security_notices (
+        id SERIAL PRIMARY KEY,
+        user_id INTEGER,
+        email TEXT UNIQUE NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    await db.query(`
+      INSERT INTO security_notices (user_id, email)
+      VALUES ($1, $2)
+      ON CONFLICT (email) DO UPDATE SET user_id = EXCLUDED.user_id
+    `, [req.user.id, rawEmail]);
+
+    const backTo = req.get("referer") && req.get("referer").startsWith("http://localhost:3000")
+      ? new URL(req.get("referer")).pathname
+      : "/";
+    return res.redirect(backTo + "?toast=Security+notice+email+saved");
+  } catch (err) {
     next(err);
   }
 });

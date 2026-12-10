@@ -20,11 +20,11 @@
       <div style="display:flex;flex-direction:column;gap:14px;">
         <div>
           <div style="font-size:0.84rem;font-weight:600;color:#f8fafc;margin-bottom:8px;">Security &amp; audit notices</div>
-          <form onsubmit="event.preventDefault(); const inp=this.querySelector('input'); const msg=this.nextElementSibling; if(inp.value.trim()){ msg.textContent='Alert preference noted for ' + inp.value.trim(); msg.style.color='#86efac'; inp.value=''; }" style="display:flex;max-width:320px;background:#ffffff;border-radius:6px;overflow:hidden;border:1px solid #cbd5e1;">
-            <input type="email" required placeholder="email" aria-label="Security notice email" style="flex:1;min-width:0;padding:8px 10px;border:none;outline:none;font-size:0.82rem;color:#0f172a;" />
+          <form method="post" action="/security-notices" style="display:flex;max-width:320px;background:#ffffff;border-radius:6px;overflow:hidden;border:1px solid #cbd5e1;">
+            <input type="email" name="email" required placeholder="email" aria-label="Security notice email" style="flex:1;min-width:0;padding:8px 10px;border:none;outline:none;font-size:0.82rem;color:#0f172a;" />
             <button type="submit" style="padding:8px 14px;background:#06133b;color:#ffffff;border:none;border-left:1px solid rgba(255,255,255,0.22);font-size:0.8rem;font-weight:600;cursor:pointer;">Notify</button>
           </form>
-          <div style="font-size:0.76rem;color:#94a3b8;margin-top:6px;min-height:1.1em;"></div>
+          <div style="font-size:0.75rem;color:#94a3b8;margin-top:6px;">Saved to PostgreSQL security_notices</div>
         </div>
         <div style="font-size:0.82rem;line-height:1.5;color:#f1f5f9;">
           <div><strong>SHA-256</strong> Hash-Chained Ledger</div>
