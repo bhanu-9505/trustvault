@@ -202,7 +202,106 @@ async function buildNavData(userId) {
 router.get("/", requireAuth, async (req, res, next) => { try { const data = await buildNavData(req.user.id); res.render("overview", { ...data, error: null, activePage: "/" }); } catch (e) { next(e); } });
 router.get("/my-documents", requireAuth, async (req, res, next) => { try { const data = await buildNavData(req.user.id); res.render("my-documents", { ...data, error: null, activePage: "/my-documents" }); } catch (e) { next(e); } });
 router.get("/shared", requireAuth, async (req, res, next) => { try { const data = await buildNavData(req.user.id); res.render("shared-documents", { ...data, error: null, activePage: "/shared" }); } catch (e) { next(e); } });
-router.get("/audit", requireAuth, async (req, res, next) => { try { const data = await buildNavData(req.user.id); res.render("audit", { ...data, error: null, activePage: "/audit" }); } catch (e) { next(e); } });
+function formatAuditSummary(log, docNameMap) {
+  const act = String(log.action || "").toLowerCase();
+  const det = String(log.detail || "").trim();
+  const docName = log.document_id ? (docNameMap[String(log.document_id)] || String(log.document_id).slice(0, 8)) : "";
+
+  if (act === "upload") {
+    return docName ? `Uploaded document "${docName}"` : (det ? `Uploaded "${det}"` : "Uploaded document");
+  }
+  if (act === "view") {
+    return docName ? `Viewed document "${docName}"` : (det ? `Viewed: ${det}` : "Viewed document");
+  }
+  if (act === "download") {
+    return docName ? `Downloaded document "${docName}"` : (det ? `Downloaded: ${det}` : "Downloaded document");
+  }
+  if (act === "share") {
+    return det ? `${det}${docName ? ` (doc: ${docName})` : ""}` : (docName ? `Shared "${docName}"` : "Shared document");
+  }
+  if (act === "revoke") {
+    return det ? `Revoked access: ${det}${docName ? ` (${docName})` : ""}` : (docName ? `Revoked access to "${docName}"` : "Revoked share access");
+  }
+  if (act === "denied") {
+    return det ? `Blocked / denied: ${det}` : (docName ? `Access denied for "${docName}"` : "Access denied");
+  }
+  if (act === "login") {
+    return det ? `Signed in (${det})` : "Signed in to workspace";
+  }
+  if (act === "logout") {
+    return det ? `Signed out (${det})` : "Signed out of workspace";
+  }
+  if (act === "signup") {
+    return det ? `Account created (${det})` : "Created account";
+  }
+  if (act === "login_failed") {
+    return det ? `Sign-in blocked: ${det}` : "Sign-in blocked (invalid credentials)";
+  }
+  return det || docName || (log.action || "Event");
+}
+
+function filterAuditLogs(logs, category, q) {
+  const cat = String(category || "all");
+  const term = String(q || "").trim().toLowerCase();
+  return (logs || []).filter((l) => {
+    const act = String(l.action || "").toLowerCase();
+    const det = String(l.detail || "").toLowerCase();
+    const sum = String(l.summary || "").toLowerCase();
+    const hsh = String(l.hash || "").toLowerCase();
+    const docId = String(l.document_id || "").toLowerCase();
+    const actorId = String(l.actor_id || "").toLowerCase();
+
+    if (cat === "views_downloads" && !["view", "download"].includes(act)) return false;
+    if (cat === "shares_revokes" && !["share", "revoke"].includes(act)) return false;
+    if (cat === "uploads_deletes" && !["upload", "delete"].includes(act)) return false;
+    if (cat === "denied" && !(act === "denied" || act.includes("fail") || act.includes("block") || det.includes("denied") || det.includes("blocked") || sum.includes("blocked") || sum.includes("denied"))) return false;
+    if (cat === "auth" && !["login", "logout", "signup", "login_failed"].includes(act)) return false;
+
+    if (term) {
+      return act.includes(term) || det.includes(term) || sum.includes(term) || hsh.includes(term) || docId.includes(term) || actorId.includes(term);
+    }
+    return true;
+  });
+}
+
+router.get("/audit/export.csv", requireAuth, async (req, res, next) => {
+  try {
+    const data = await buildNavData(req.user.id);
+    const docNameMap = {};
+    for (const d of (data.owned || [])) docNameMap[String(d.id)] = d.filename || d.name || String(d.id);
+    for (const d of (data.shared || [])) docNameMap[String(d.id)] = d.filename || d.name || String(d.id);
+
+    const enriched = (data.logs || []).map((l) => ({ ...l, summary: formatAuditSummary(l, docNameMap) }));
+    const activeCategory = String(req.query.category || "all");
+    const searchQuery = String(req.query.q || "");
+    const rows = filterAuditLogs(enriched, activeCategory, searchQuery);
+    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const header = ["id", "ts", "actor_id", "action", "document_id", "summary", "detail", "prev_hash", "hash"].join(",");
+    const lines = rows.map((r) => [r.id, r.ts, r.actor_id, r.action, r.document_id, r.summary, r.detail, r.prev_hash, r.hash].map(esc).join(","));
+    res.set({
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="trustvault-audit-trail.csv"',
+      "Cache-Control": "private, no-store"
+    });
+    res.send([header, ...lines].join("\n"));
+  } catch (e) { next(e); }
+});
+
+router.get("/audit", requireAuth, async (req, res, next) => {
+  try {
+    const data = await buildNavData(req.user.id);
+    const docNameMap = {};
+    for (const d of (data.owned || [])) docNameMap[String(d.id)] = d.filename || d.name || String(d.id);
+    for (const d of (data.shared || [])) docNameMap[String(d.id)] = d.filename || d.name || String(d.id);
+
+    const enriched = (data.logs || []).map((l) => ({ ...l, summary: formatAuditSummary(l, docNameMap) }));
+    const activeCategory = String(req.query.category || "all");
+    const searchQuery = String(req.query.q || "");
+    const filteredLogs = filterAuditLogs(enriched, activeCategory, searchQuery);
+    res.render("audit", { ...data, logs: filteredLogs, activeCategory, searchQuery, error: null, activePage: "/audit" });
+  } catch (e) { next(e); }
+});
+
 router.get("/verifier", requireAuth, async (req, res, next) => { try { const data = await buildNavData(req.user.id); res.render("verifier", { ...data, result: null, error: null, activePage: "/verifier" }); } catch (e) { next(e); } });
 router.post("/verifier", requireAuth, async (req, res, next) => { try { const data = await buildNavData(req.user.id); const { docId, email, permission } = req.body; const doc = data.owned.find(d => String(d.id) === String(docId)) || data.shared.find(d => String(d.id) === String(docId)); const uRes = await db.query("SELECT id FROM users WHERE LOWER(email) = LOWER($1)", [email]); let allowed = false, reason = "User not found or no active share."; if (!doc) reason = "Document not owned by current user."; else if (uRes.rows.length) { const sh = await db.query("SELECT permission FROM shares WHERE document_id = $1 AND grantee_id = $2 AND revoked_at IS NULL", [doc.id, uRes.rows[0].id]); if (sh.rows.length && (sh.rows[0].permission === "download" || sh.rows[0].permission === permission)) { allowed = true; reason = "Active '" + sh.rows[0].permission + "' share verified."; } } res.render("verifier", { ...data, result: { docId, email, permission, allowed, reason }, error: null, activePage: "/verifier" }); } catch (e) { next(e); } });
 

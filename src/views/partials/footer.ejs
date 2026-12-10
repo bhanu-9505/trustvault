@@ -1,9 +1,56 @@
-    </main>
-    <footer style="max-width:1040px;width:100%;margin:24px auto 18px;padding:12px 24px 0;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.78rem;color:#64748b;">
-      <span>TrustVault · Your documents. Your rules. Protected at every step.</span>
-      <span>Server-enforced access · Hash-chained audit log</span>
-    </footer>
+</main>
+<style>
+  html, body { margin-bottom: 0 !important; padding-bottom: 0 !important; }
+</style>
+<footer style="width:100vw;max-width:100vw;position:relative;left:50%;right:50%;margin:28px 0 0 -50vw;padding:32px 24px 0;background:#06133b;color:#ffffff;border-top:1px solid #06133b;border-radius:22px 22px 0 0;box-sizing:border-box;">
+  <div style="max-width:1040px;margin:0 auto;padding-bottom:20px;box-sizing:border-box;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:24px;align-items:start;">
+      <div style="display:flex;flex-direction:column;gap:7px;font-size:0.84rem;">
+        <a href="/" style="color:#f8fafc;text-decoration:none;">Overview</a>
+        <a href="/my-documents" style="color:#cbd5e1;text-decoration:none;">My Documents</a>
+        <a href="/shared" style="color:#cbd5e1;text-decoration:none;">Shared with Me</a>
+        <a href="/audit" style="color:#cbd5e1;text-decoration:none;">Audit Trail</a>
+        <a href="/verifier" style="color:#cbd5e1;text-decoration:none;">Access Verifier</a>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div>
+          <div style="font-size:0.84rem;font-weight:600;color:#f8fafc;margin-bottom:8px;">Security &amp; audit notices</div>
+          <form onsubmit="event.preventDefault(); this.querySelector('input').value='';" style="display:flex;max-width:320px;background:#ffffff;border-radius:6px;overflow:hidden;border:1px solid #cbd5e1;">
+            <input type="email" placeholder="email" aria-label="Security notice email" style="flex:1;min-width:0;padding:8px 10px;border:none;outline:none;font-size:0.82rem;color:#0f172a;" />
+            <button type="submit" style="padding:8px 14px;background:#06133b;color:#ffffff;border:none;border-left:1px solid rgba(255,255,255,0.22);font-size:0.8rem;font-weight:600;cursor:pointer;">Notify</button>
+          </form>
+        </div>
+        <div style="font-size:0.82rem;line-height:1.5;color:#f1f5f9;">
+          <div><strong>SHA-256</strong> Hash-Chained Ledger</div>
+          <div style="color:#cbd5e1;text-decoration:underline;text-underline-offset:3px;">Tamper-evident access logs</div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;justify-content:space-between;gap:16px;font-size:0.82rem;color:#e2e8f0;">
+        <div>
+          <div style="font-weight:600;color:#ffffff;line-height:1.45;">Zero-Trust Document Vault</div>
+          <div style="color:#cbd5e1;line-height:1.45;">Byte-sniffed uploads &middot; Revocable shares</div>
+          <div style="color:#94a3b8;margin-top:8px;font-size:0.78rem;">PostgreSQL &middot; Express &middot; EJS</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;font-size:0.76rem;color:#cbd5e1;">
+          <span style="padding:3px 8px;border:1px solid rgba(255,255,255,0.25);border-radius:999px;">5 MB Max</span>
+          <span style="padding:3px 8px;border:1px solid rgba(255,255,255,0.25);border-radius:999px;">RBAC / ACL</span>
+          <span style="padding:3px 8px;border:1px solid rgba(255,255,255,0.25);border-radius:999px;">SHA-256</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:22px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.16);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-size:0.78rem;color:#cbd5e1;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <strong style="color:#ffffff;font-size:0.88rem;">TrustVault</strong>
+        <span>&copy; 2026 TrustVault. Your documents. Your rules.</span>
+      </div>
+      <div>Server-enforced access &middot; Hash-chained audit log</div>
+    </div>
   </div>
+</footer>
+</div>
 </div>
 </body>
 </html>
