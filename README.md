@@ -1,28 +1,21 @@
 # TrustVault
 
-Secure document storage and permissioned sharing with server-enforced access control, instant revocation, and an append-only hash-chained audit log.
+A zero-trust document sharing and audit trail web application built with **Node.js**, **Express**, **PostgreSQL**, and **EJS**.
 
 ## Key Features
-- **Authentication & Sessions:** Password hashing with `bcrypt`, PostgreSQL-backed sessions (`connect-pg-simple`), and `httpOnly` / `SameSite=Lax` cookies.
-- **Verified File Uploads:** Memory-buffered uploads up to 5 MB with signature / UTF-8 validation for PDF, PNG, JPEG, GIF, and plain text files.
-- **Granular Permissions & Instant Revocation:** Dynamic ownership and active-share (`revoked_at IS NULL`) checks on `/view` and `/download`, plus UI and route revocation (`POST /documents/:id/revoke`).
-- **Tamper-Evident Audit Log:** Append-only `audit_log` entries recorded inside database transactions and verified via `node scripts/audit-verify.js`.
+- **Server-Enforced Authorization (`src/authorize.js`):** Every document view, download, share, revoke, or delete checks ownership, admin status, or active `view` / `download` share permissions directly in PostgreSQL (`404` on missing/unauthorized/revoked access, `403` when attempting `download` with `view`-only access).
+- **Tamper-Evident Audit Trail (`src/audit.js`):** Appends SHA-256 hash-chained audit records (`ts`, `actor_id`, `action`, `document_id`, `detail`, `prev_hash`, `hash`) inside database transactions, with category filters, search, human-readable summaries, and CSV export (`/audit/export.csv`).
+- **Security & Audit Notices (`POST /security-notices`):** Persists subscriber email preferences in PostgreSQL (`security_notices`) with session authentication and toast feedback.
+- **Automated Unit Tests (`tests/security-and-audit.test.js`):** Verifies authorization rules and SHA-256 hash-chain tamper detection with Jest.
 
-## Environment Variables
-```env
-DATABASE_URL=postgres://...
-SESSION_SECRET=replace-with-a-random-32-plus-character-secret
-PORT=3000
-NODE_ENV=production
-```
+## Prerequisites
+- **Node.js** (v18+ recommended)
+- **PostgreSQL** database running and reachable via `DATABASE_URL`
 
-## Run & Verify Locally
-```bash
-npm install
-npm run dev
-node scripts/audit-verify.js
-```
+## Setup & Installation
 
-## Links
-- **GitHub:** https://github.com/bhanu-9505/trustvault
-- **Live Demo:** _Add your deployed URL here_
+1. **Clone the repository and install dependencies:**
+   ```bash
+   git clone [https://github.com/bhanu-9505/trustvault.git](https://github.com/bhanu-9505/trustvault.git)
+   cd trustvault
+   npm install
