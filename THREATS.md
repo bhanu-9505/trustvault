@@ -58,3 +58,7 @@ Status shows whether the test exists yet. "Manual" means I tried it by hand; aut
 - **Mitigation:** Revocation instantly sets `revoked_at = NOW()`, and `authorizeDocument()` checks `revoked_at IS NULL` on every single request dynamically without caching.
 
 | 19 | Revoked share or unparsed JSON body on `/revoke` leaking access or crashing request | `POST /documents/:id/revoke` sets `revoked_at = NOW()` (`ON CONFLICT ... WHERE revoked_at IS NULL`), re-checks `revoked_at IS NULL` per request, and logs `'denied'` attempts | Manual / curl | Verified |
+
+## 2026-12-11: Production OAuth & Live Verification
+- **Callback & Redirect URI Mismatch (`redirect_uri_mismatch`):** Missing `GOOGLE_CALLBACK_URL` or concatenated/malformed redirect URIs on Google OAuth clients can break production sign-in flows. Mitigated by configuring `https://trustvault-bg9e.onrender.com/auth/google/callback` on both Render and the Google Cloud OAuth client, and verified with live Google sign-in and session persistence.
+- **Automated & Live End-to-End Checks:** Verified unit test coverage in `tests/security-and-audit.test.js` (`9/9` passing) alongside live verification of document viewing/downloading, share permissions/revocation, and SHA-256 audit hash-chain continuity (`25` entries, `0` chain breaks) via CSV export on `https://trustvault-bg9e.onrender.com`.
