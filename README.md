@@ -2,6 +2,9 @@
 
 A zero-trust document sharing and audit trail web application built with **Node.js**, **Express**, **PostgreSQL**, and **EJS**.
 
+## Live Deployment
+- **Live App:** https://trustvault-bg9e.onrender.com
+
 ## Key Features
 - **Server-Enforced Authorization (`src/authorize.js`):** Verifies ownership, admin status, or active `view` / `download` share permissions directly in PostgreSQL (`404` for unauthorized/revoked/missing access, `403` when attempting `download` with `view`-only access).
 - **Tamper-Evident Audit Trail (`src/audit.js`):** Appends SHA-256 hash-chained log entries inside transactions with category filters, search, human-readable summaries, and CSV export (`/audit/export.csv`).
