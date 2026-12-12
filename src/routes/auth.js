@@ -1,11 +1,28 @@
 const crypto = require('crypto');
 const express = require('express');
 const bcrypt = require('bcrypt');
+const { rateLimit } = require('express-rate-limit');
 const db = require('../db');
 const audit = require('../audit');
 const { requireAuth } = require('../middleware/requireAuth');
 
 const router = express.Router();
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  limit: 10, // max 10 POST attempts per window per IP
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  handler: (req, res) => {
+    const isSignup = req.path === '/signup';
+    const message = 'Too many attempts. Please try again in 15 minutes.';
+    const email = String((req.body && req.body.email) || '').trim().toLowerCase();
+    if (isSignup) {
+      return res.status(429).render('signup', { error: message, email });
+    }
+    return res.status(429).render('login', { error: message, notice: null, email });
+  },
+});
 
 const BCRYPT_COST = 12;
 // Hash of a throwaway string. Logins for unknown emails compare against it so they take
@@ -34,7 +51,7 @@ router.get('/signup', (req, res) => {
   res.render('signup', { error: null, email: '' });
 });
 
-router.post('/signup', async (req, res, next) => {
+router.post('/signup', authLimiter, async (req, res, next) => {
   try {
     const body = req.body || {};
     const email = String(body.email || '').trim().toLowerCase();
@@ -74,7 +91,7 @@ router.get('/login', (req, res) => {
   res.render('login', { error: null, notice, email: '' });
 });
 
-router.post('/login', async (req, res, next) => {
+router.post('/login', authLimiter, async (req, res, next) => {
   try {
     const body = req.body || {};
     const email = String(body.email || '').trim().toLowerCase();

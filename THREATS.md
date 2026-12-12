@@ -48,7 +48,7 @@ Status shows whether the test exists yet. "Manual" means I tried it by hand; aut
 
 ## Known gaps (honest list)
 
-- **Rate limiting is missing,** so passwords can be guessed repeatedly and failed logins fill the audit log. Planned.
+- **Rate limiting on `/login` and `/signup` is now mitigated** via `express-rate-limit` (10 POST requests per 15-minute window per IP, returning HTTP 429); broader rate limiting on other endpoints (such as share routes) is still a gap.
 - **No CSRF token.** Protection currently relies on `SameSite=Lax`. Planned.
 - **View-only cannot stop screenshots.** The server only refuses to send the file as a download; anything shown on screen can be copied.
 - **The application's database role owns the tables,** so it could drop the audit trigger. The hash chain would still expose such a change, but the trigger alone is not a complete defence.
